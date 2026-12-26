@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>나물이 물먹이기</title>
-<meta name="description" content="할짝할짝 받아 마실 때만 살살. 물통을 눌러 나물이에게 물을 먹이는 말랑한 게임">
+<meta name="description" content="나물이가 입을 벌리면 꾹, 딱 알맞은 만큼만 물을 주는 말랑한 게임">
 <meta property="og:title" content="나물이 물먹이기">
 <link rel="icon" href="../../shared/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="../../shared/kit.css">
+<style>
+/* 한 모금 눈금: 물방울이 민트 띠까지 차면 손을 뗍니다 */
+#sip{position:absolute;z-index:2;width:96px;height:122px;margin:-61px 0 0 -48px;pointer-events:none;transition:opacity .15s,transform .25s cubic-bezier(.3,1.7,.5,1);filter:drop-shadow(0 6px 6px #5b3f4745)}
+#sip.off{opacity:0;transform:scale(.5)}
+#sip.in{transform:scale(1.12)}
+</style>
 </head>
 <body>
 <script src="../../shared/vendor/three-r128.min.js"></script>
