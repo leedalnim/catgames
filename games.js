@@ -12,4 +12,18 @@ window.GAMES = [
     cover: 'cover.jpg',
     color: ['#ff9fb2', '#d96c85'],
   },
+  {
+    id: 'water',
+    name: '나물이 물먹이기',
+    line: '할짝일 때만 살살, 꿀꺽할 땐 잠깐',
+    cover: 'cover.jpg',
+    color: ['#a9d8f2', '#5f9fc4'],
+  },
+  {
+    id: 'dig',
+    name: '감자 고구마 캐기',
+    line: '모래를 살살 털어 봉투에 쏙',
+    cover: 'cover.jpg',
+    color: ['#ffd27a', '#d99a35'],
+  },
 ];
