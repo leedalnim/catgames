@@ -26,4 +26,11 @@ window.GAMES = [
     cover: 'cover.jpg',
     color: 'yellow',
   },
+  {
+    id: 'ginseng',
+    name: '몰래 홍삼 먹기',
+    line: '자는 유자 옆에서 살살, 눈 뜨면 얼음!',
+    cover: 'cover.jpg',
+    color: 'mint',
+  },
 ];
