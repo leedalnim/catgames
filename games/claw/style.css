@@ -48,10 +48,9 @@ main{position:relative;height:100%;overflow:hidden;background-size:cover;backgro
 #churu i{position:absolute;right:-5px;top:-5px;min-width:29px;height:29px;border-radius:15px;background:#ff7f97;color:#fff;font:400 18px/29px 'Jua',sans-serif;box-shadow:inset 0 2px 3px #ffffff80,0 3px 4px #5b3f4750}
 #yarn{flex:1}
 #hint{font-size:19px;line-height:1.2;text-align:center;-webkit-text-stroke:7px #fff6e9;paint-order:stroke fill;min-height:23px}
-#line{height:34px;position:relative;margin:3px 15px 0}
-#line::before{content:'';position:absolute;left:-13px;right:-13px;top:13px;height:8px;border-radius:4px;background:#fff6e9;box-shadow:0 3px 6px #5b3f4730}
-#thr{position:absolute;left:-13px;right:0;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s linear;top:13px;height:8px;border-radius:4px;background:repeating-linear-gradient(115deg,#ff9fb2 0 6px,#ee7f97 6px 10px)}
-#ball{position:absolute;left:0;top:0;width:34px;height:34px;margin-left:-17px;transition:transform .3s linear;will-change:transform}
+#line{position:relative;height:20px;margin:0 14px 0 6px;background:var(--rope0) left center/40px 20px repeat-x;border-radius:10px;filter:drop-shadow(0 3px 2px #5b3f4738)}
+#thr{position:absolute;inset:0 auto 0 0;width:0;background:var(--rope1) left center/40px 20px repeat-x;border-radius:10px 0 0 10px}
+#ball{position:absolute;left:0;top:-13px;width:46px;height:46px;margin-left:-23px;will-change:transform}
 #fx b{position:absolute;font-size:29px;line-height:1;animation:up .75s ease-out both}
 #fx .bad{color:#d9546a}#fx .good{color:#1f9a72}#fx .heart{color:#ff7f9f}
 #fx .cf{animation:fall 2s ease-in both;-webkit-text-stroke:0;font-size:27px}

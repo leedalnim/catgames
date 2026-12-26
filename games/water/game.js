@@ -14,7 +14,7 @@ Kit.start({id:'water',direct:true,bright:.97,title:'나물이 물먹이기',how:
   // 앉은 몸: 목, 가슴, 등, 앞발이 한 덩어리
   const b=F.body=new T.Group();b.position.set(.52,0,-.25);b.rotation.y=-.6;sc.add(b);
   add(b,melt([E([0,-.75,-.12],[.72,.7,.66]),E([0,-1.5,-.02],[1,.95,.82],{k:.4}),E([0,-2.1,-.6],[1.1,1,1.05],{k:.5}),L([-.62,-1.2,.45],[-.5,-1.72,1.12],.25,.26,{k:.12}),L([.62,-1.2,.45],[.5,-1.72,1.12],.25,.26,{k:.12})],{step:.085,occ:[E([0,.1,.1],[1.1,.95,1])],paint:(x,y,z)=>mix(A,B,Math.max(.95*ss(.1,.65,z)*ss(.8,.25,Math.hypot(x/.85,(y+1.3)/1)),ss(.95,1.12,z)))}),clay(0,{vertexColors:true,bump:.2}));
-  F.tail=new T.Group();F.tail.position.set(1.35,-1.75,-.9);sc.add(F.tail);add(F.tail,melt([L([0,-.4,0],[.18,.35,0],.23,.22,{k:.15}),L([.18,.35,0],[.05,.95,0],.22,.2,{k:.15}),L([.05,.95,0],[.24,1.4,0],.2,.17,{k:.15})],{step:.08,paint:(x,y)=>mix(A,B,.9*ss(1,1.25,y))}),clay(0,{vertexColors:true,bump:.2}));
+  F.tail=new T.Group();F.tail.position.set(1.35,-1.75,-.9);sc.add(F.tail);add(F.tail,melt(Kit.tube([[-.2,-.6,.1],[.05,-.2,0],[.18,.35,0],[.14,.9,0],[.22,1.4,0]],.23,.19,12),{step:.08,paint:(x,y)=>mix(A,B,.9*ss(1,1.25,y))}),clay(0,{vertexColors:true,bump:.2}));
   // 푹신한 이불: 한 덩어리로 이어진 둥근 주름
   const q=hex('#a5dcc6'),q2=hex('#fff4e4');add(sc,melt([E([0,-3.35,.9],[4.6,1.05,1.7]),E([-1.7,-2.62,1.35],[1.1,.42,.75],{k:.4}),E([.05,-2.72,1.65],[1.05,.42,.7],{k:.35}),E([1.75,-2.6,1.3],[1.1,.45,.8],{k:.4}),E([-3.3,-2.5,.8],[1.1,.5,.9],{k:.4}),E([3.4,-2.5,.8],[1.1,.5,.9],{k:.4})],{step:.13,paint:(x,y)=>q}),clay(2,{vertexColors:true,bump:.5}),0,.5,0);
   // 물: 벌린 입 안에 차오릅니다
@@ -24,7 +24,10 @@ Kit.start({id:'water',direct:true,bright:.97,title:'나물이 물먹이기',how:
   add(bot,lat([[.005,-.005],[.05,.0],[.075,.05],[.1,.34],[.13,.42],[.2,.5],[.3,.56],[.33,.68],[.32,.86],[.26,.92],[.01,.93]]),M('#fffaf0',2,{gloss:2}));
   squeeze=new T.Group();squeeze.position.y=.9;bot.add(squeeze);inside=add(squeeze,lat([[.001,.03],[.3,.06],[.42,.24],[.43,.6],[.43,1.2],[.36,1.38],[.001,1.42]]),new T.MeshPhongMaterial({color:'#8fd0f2',transparent:true,opacity:.8,shininess:60}),0,0,0,false);const gl=add(squeeze,lat([[.2,0],[.38,.05],[.5,.24],[.51,.6],[.51,1.2],[.44,1.42],[.2,1.52],[.001,1.53]]),M('#eef8fc',2,{transparent:true,opacity:.42,depthWrite:false,gloss:3,bump:.15}));gl.renderOrder=2;
   // 물통을 쥔 손: 손가락, 손등, 손목이 한 덩어리
-  {const sk=hex('#ffd9c6'),tp=hex('#ffb9ac'),P=[E([.62,1.75,-.1],[.34,.62,.42]),L([.75,2.05,-.1],[1.35,2.9,-.2],.36,.33,{k:.3})];[[1.33,.0],[1.6,.03],[1.87,.02],[2.13,-.04]].forEach(([y,k])=>P.push(L([.5,y+.06,.34],[-.2+k,y-.02,.56],.15,.135,{k:.06})));P.push(L([.3,2.1,.3],[-.42,2.02,.28],.17,.145,{k:.1}));const hg=melt(P,{step:.065,paint:(x)=>mix(sk,tp,.45*ss(.1,-.35,x))});add(bot,hg,clay(2,{vertexColors:true,bump:.3}),0,-.18,0)}
+  {const sk=hex('#ffdccb'),tp=hex('#ffbfb2'),P=[E([.5,1.78,-.12],[.42,.6,.44]),L([.7,2,-.12],[1.12,2.62,-.16],.34,.3,{k:.3})];[[1.38,.02],[1.66,-.05],[1.94,-.04],[2.19,.05]].forEach(([y,k])=>P.push(L([.46,y+.05,.36],[-.1+k,y,.56],.18,.165,{k:.11})));P.push(L([.3,2.15,.1],[-.38,2.12,.16],.18,.16,{k:.14}));
+   // 소매: 접어 올린 끝단까지 한 덩어리
+   P.push(L([1.12,2.62,-.16],[1.9,3.8,-.25],.44,.56,{k:.03,col:'#a9d3ee'}),L([1.0,2.5,-.15],[1.12,2.68,-.16],.47,.47,{k:.04,col:'#fff4e6'}));
+   add(bot,melt(P,{step:.06,shade:.5,paint:x=>mix(sk,tp,.5*ss(.05,-.3,x))}),clay(2,{vertexColors:true,bump:.25}),0,-.18,0)}
   bot.traverse(o=>o.castShadow=o.receiveShadow=false);
   drops=new T.InstancedMesh(new T.SphereGeometry(.07,16,12),new T.MeshPhongMaterial({color:'#8fd6fb',shininess:140,specular:'#ffffff',emissive:'#2a6f94',emissiveIntensity:.3}),DROPS);drops.frustumCulled=false;sc.add(drops);
   // 나비: 코 위에 앉습니다
