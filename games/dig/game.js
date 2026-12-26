@@ -2,12 +2,12 @@
    모래삽으로 파서 뜨고, 좌우로 살살 흔들어 모래를 털고, 봉투에 넣습니다. 감자는 세게 흔들면 부서집니다.
    다 치우면 다음 고양이가 들어와 새로 묻고 갑니다.
    FIRST 처음 묻혀 있는 감자와 고구마, MORE 고양이가 올 때마다 새로 생기는 수, DEEP 묻힌 깊이, RUSH 초당 인내심 감소 */
-const{T,rnd,clamp,ss,ease,calm,clay,blob,puffy,add,curve,PT,pop,say}=Kit,CATS=['namul','taeng','yuja','kongi'].map(k=>Kit.CATS[k]);
-const FIRST=['p','s','p','s','p','p'],MORE=2,DEEP=.2,RUSH=1.25,STAGE={name:'화장실',cat:CATS[0],room:Kit.ROOM.day,light:Kit.LIGHT.day},TRAY='#a5d6b4',SAND='#e9d5b3';
+const{T,rnd,clamp,ss,ease,calm,clay,blob,puffy,add,curve,PT,pop,say}=Kit,TUX=Kit.CATS.kongi,VISITS=4;
+const FIRST=['p','s','p','s','p','p'],MORE=2,DEEP=.2,RUSH=1.25,STAGE={name:'화장실',cat:TUX,room:Kit.ROOM.day,light:Kit.LIGHT.day},TRAY='#a5d6b4',SAND='#e9d5b3';
 const NX=56,NZ=90,W=2.04,D=3.3,CZ=0,TOPY=.5,BIN=new T.Vector3(1.42,1,-2.95),UP=new T.Vector3(0,1,0),o3=new T.Object3D(),GR=90;
 let cat,body,arms,tray,sand,sg,scoop,mound,bag,grains,S=null,tmpl={};
 const sx=i=>(i/(NX-1)*2-1)*W,sz=j=>(j/(NZ-1)*2-1)*D+CZ,at=(x,z)=>{const i=clamp(Math.round((x/W+1)/2*(NX-1)),0,NX-1),j=clamp(Math.round(((z-CZ)/D+1)/2*(NZ-1)),0,NZ-1);return j*NX+i};
-Kit.start({id:'dig',direct:true,cats:CATS,reach:5.6,title:'감자 고구마 캐기',how:'모래 위를 끌어서 파고, 뜬 다음 좌우로 흔들어 모래를 털고, 봉투로 옮깁니다.',stages:[STAGE],center:[0,1.2,0],music:{bpm:92,key:294},sunAt:[-5,6.5,3],bright:.9,
+Kit.start({id:'dig',direct:true,reach:5.6,title:'감자 고구마 캐기',how:'모래 위를 끌어서 파고, 뜬 다음 좌우로 흔들어 모래를 털고, 봉투로 옮깁니다.',stages:[STAGE],center:[0,1.2,0],music:{bpm:92,key:294},sunAt:[-5,6.5,3],bright:.9,
  goal:g=>`봉투 ${S?S.got:0} / ${S?S.total:0}개`,
  // 위에서 내려다보며 모래가 화면을 거의 채우게
  view(w,h){const cam=Kit.cam,t=Math.tan(12*Math.PI/180),a=1.12,top=84,bt=64,ef=Math.max(200,h-top-bt),d=Math.max(7.1/2/t*h/ef,4.3/2/t/cam.aspect),vh=2*d*t,cy=(top-bt)/2*vh/h,U=[0,Math.cos(a),-Math.sin(a)];cam.position.set(0,.4+Math.sin(a)*d+U[1]*cy,-.1+Math.cos(a)*d+U[2]*cy);cam.lookAt(0,.4+U[1]*cy,-.1+U[2]*cy)},
@@ -18,18 +18,20 @@ Kit.start({id:'dig',direct:true,cats:CATS,reach:5.6,title:'감자 고구마 캐�
   sg=new T.PlaneGeometry(2,2,NX-1,NZ-1);sg.rotateX(-Math.PI/2);{const p=sg.attributes.position;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)p.setXYZ(j*NX+i,sx(i),0,sz(j))}sand=add(sc,sg,clay(1));sand.castShadow=false;add(sc,new T.BoxGeometry(W*2,.05,D*2),clay(2,{color:'#cdb9a4'}),0,-.36,CZ,false);
   const mat=add(sc,blob(3.1,.12,4.9,40,12,puffy),clay(1,{color:'#f6dfc6'}),0,-.45,.5);mat.castShadow=false;
   // 모래삽: 앞쪽 살 사이로 모래가 빠집니다
-  scoop=new T.Group();sc.add(scoop);const sm=clay(2,{color:'#ffcf5a'}),bar=(a,r)=>add(scoop,new T.TubeGeometry(curve(a),12,r,8),sm);for(let i=-2;i<=2;i++)bar([[i*.19,.03,-.5],[i*.19,-.02,-.1],[i*.19,.02,.34]],.045);bar([[-.46,.24,-.38],[-.48,.1,0],[-.44,.1,.36]],.06);bar([[.46,.24,-.38],[.48,.1,0],[.44,.1,.36]],.06);bar([[-.46,.03,-.5],[0,.02,-.55],[.46,.03,-.5]],.055);bar([[-.45,.08,.36],[0,.16,.42],[.45,.08,.36]],.08);bar([[0,.16,.42],[0,.42,.85],[0,.55,1.5]],.105);add(scoop,new T.SphereGeometry(.14,16,12),sm,0,.55,1.52);
+  scoop=new T.Group();sc.add(scoop);{// 모래삽: 틀, 살, 손잡이가 이음새 없이 이어진 한 덩어리. 손잡이 끝은 발바닥처럼 동글게
+   const{L,E,melt,hex,mix}=Kit,P=[],a=hex('#ffc94f'),b=hex('#ff9fb2'),l=(p,q,r,k=.05)=>P.push(L(p,q,r,r,{k}));for(let i=-2;i<=2;i++)l([i*.18,.03,-.46],[i*.18,.02,.34],.042,.05);l([-.44,.05,-.48],[.44,.05,-.48],.06);for(const s of[-1,1])l([s*.46,.12,-.46],[s*.45,.12,.34],.075,.08);l([-.44,.12,.38],[.44,.12,.38],.09,.1);P.push(L([0,.16,.4],[0,.42,.85],.12,.1,{k:.14}),L([0,.42,.85],[0,.54,1.4],.1,.12,{k:.08}),E([0,.55,1.52],[.19,.15,.18],{k:.1}));
+   add(scoop,melt(P,{step:.045,paint:(x,y,z)=>mix(a,b,ss(1.12,1.24,z))}),clay(2,{vertexColors:true,bump:.4,gloss:1.4}))}
   mound=add(scoop,blob(.44,.26,.42,28,18),clay(1),0,.12,-.05,false);
   // 봉투
   bag=new T.Group();bag.position.set(BIN.x,1.3,BIN.z-.1);bag.rotation.x=.62;bag.scale.setScalar(.86);sc.add(bag);const bm=clay(2,{color:'#f59db0',side:T.DoubleSide});add(bag,new T.LatheGeometry([[.001,-.55],[.3,-.53],[.47,-.36],[.5,-.05],[.44,.18],[.5,.34],[.62,.42]].map(a=>new T.Vector2(...a)),40),bm);
   // 봉투 입구: 접어 넘긴 주름과 손잡이 귀
   {const g=new T.TorusGeometry(.58,.075,14,72);g.rotateX(Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+.045*Math.sin(a*11);p.setXYZ(i,p.getX(i)*k,p.getY(i)+.04*Math.sin(a*7),p.getZ(i)*k)}g.computeVertexNormals();add(bag,g,clay(2,{color:'#fff0dc'}),0,.42,0)}for(const q of[-1,1])add(bag,new T.TorusGeometry(.17,.06,12,28,Math.PI),clay(2,{color:'#fff0dc'}),q*.52,.42,-.12).rotation.y=q*1.1;add(bag,blob(.47,.05,.47,30,12),clay(2,{color:'#c96f86'}),0,.2,0);add(bag,Kit.heartGeo(.15),clay(2,{color:'#fff6e9'}),0,-.12,.47)
   // 기다리는 고양이
-  cat=Kit.makeCat();cat.g.scale.setScalar(.8);body=new T.Group();sc.add(body);body.scale.setScalar(.47);body.add(cat.g);cat.g.position.set(0,1.62,.2);add(body,blob(.95,1.05,.85,34,26),cat.M.fur,0,.55,-.35);arms=[-1,1].map(s=>add(body,blob(.25,.2,.3,20,16,puffy),cat.M.fur,s*.62,.98,.62));body.wrap=new T.Group();
+  cat=Kit.makeCat();cat.g.scale.setScalar(.8);body=new T.Group();sc.add(body);body.scale.setScalar(.47);body.add(cat.g);cat.g.position.set(0,1.62,.2);add(body,Kit.melt([Kit.E([0,.55,-.35],[.95,1.05,.85]),Kit.E([0,1.2,-.1],[.62,.5,.5],{k:.4})],{step:.11,paint:(x,y,z)=>Kit.mix(Kit.hex(TUX.fur),Kit.hex(TUX.tip),ss(.12,.3,z)*ss(.6,.4,Math.abs(x)))}),clay(0,{vertexColors:true,bump:.2}));arms=[-1,1].map(s=>add(body,blob(.25,.2,.3,20,16,puffy),clay(0,{color:TUX.tip,bump:.2}),s*.62,.98,.62));body.wrap=new T.Group();
   tmpl.p=blob(.36,.29,.31,30,22,(x,y,z)=>{const k=1+.06*Math.sin(5*x+2*y)+.05*Math.sin(6*z-3*x);return[x*k,y*k,z*k]});tmpl.s=blob(.5,.2,.21,30,20,(x,y,z)=>{const k=Math.pow(1-Math.min(.98,x*x),.18);return[x,y*k+.12*x*x,z*k+.1*Math.sin(x*2)]});
   tmpl.pm=clay(2,{color:'#e3bd85'});tmpl.sm=clay(2,{color:'#b0718c'});tmpl.e=clay(2,{color:'#5e4037'});tmpl.b=clay(2,{color:'#f79aa0'});
   grains=new T.InstancedMesh(new T.SphereGeometry(.035,8,6),clay(2),GR);grains.frustumCulled=false;sc.add(grains)},
- enter(i,g){if(S)S.items.forEach(q=>Kit.scene.remove(q.m));tray.color.set(TRAY);for(const m of[sand.material,mound.material,grains.material])m.color.set(SAND);STAGE.cat=CATS[0];cat.dress(CATS[0]);
+ enter(i,g){if(S)S.items.forEach(q=>Kit.scene.remove(q.m));tray.color.set(TRAY);for(const m of[sand.material,mound.material,grains.material])m.color.set(SAND);cat.dress(TUX);
   S={g,h:new Float32Array(NX*NZ),items:[],got:0,total:FIRST.length,ci:0,load:null,sand:0,x:0,z:.8,vx:0,vz:0,sh:0,crack:0,gr:[],st:'wait',t:0,clean:0,broke:0,n:0,bagS:0,said:0,cz:0};
   for(let k=0;k<S.h.length;k++)S.h[k]=TOPY-.06+Math.sin(k*1.7)*.012+Math.random()*.03;FIRST.forEach(k=>bury(k));dirty();if(g)say('볼록한 모래를 끌어서 파 보세요')},
  press(){S.first=0},
@@ -38,7 +40,7 @@ Kit.start({id:'dig',direct:true,cats:CATS,reach:5.6,title:'감자 고구마 캐�
   if(PT.seen&&!g.over){const p=Kit.onPlane(PT.x,PT.y,UP,.75);if(p){const tx=clamp(p.x,-2,2),tz=clamp(p.z-(PT.mouse?.55:1),-3.3,3.1),ox=S.x,oz=S.z;S.x=ease(S.x,tx,17,dt);S.z=ease(S.z,tz,17,dt);S.vx=(S.x-ox)/dt;S.vz=(S.z-oz)/dt;on=PT.down}}
   const inside=Math.abs(S.x)<W-.1&&Math.abs(S.z-CZ)<D-.05;
   if(S.load){carry(dt,g);pose(dt,1.25+(Math.hypot(S.x-BIN.x,S.z-BIN.z)<1?.25:0))}else{const v=Math.hypot(S.vx,S.vz);if(on&&inside&&S.st==='wait'){dig(dt,v);pose(dt,S.h[at(S.x,S.z-.2)]+.06)}else pose(dt,1.05)}
-  if(!g.over){if(S.st==='wait')Kit.tire(dt*RUSH);if(S.got>=S.total&&!S.load){if(S.ci<CATS.length-1&&S.st==='wait'){S.st='swap';S.t=0;say('반짝반짝! 그런데 누가 또…?')}else if(S.st==='wait'&&S.ci===CATS.length-1){pop('화장실 반짝반짝!',[0,1.6,0],'big');Kit.end(true)}}}},
+  if(!g.over){if(S.st==='wait')Kit.tire(dt*RUSH);if(S.got>=S.total&&!S.load){if(S.ci<VISITS-1&&S.st==='wait'){S.st='swap';S.t=0;say('반짝반짝! 그런데 콩이가 또…?')}else if(S.st==='wait'&&S.ci===VISITS-1){pop('화장실 반짝반짝!',[0,1.6,0],'big');Kit.end(true)}}}},
  result(g,w){return{title:w?(S.broke===0&&S.clean>=S.total?'달인의 삽질!':'화장실이 반짝반짝'):'못 기다리고 가 버렸어요',nums:[['캔 것',S.got],['깔끔하게',S.clean],['부서짐',S.broke]],line:w?'인내심을 75 넘게 남기면 방울 셋!':'감자부터 빨리 치워 주세요. 이불이 위험해요.'}}
 });
 function bury(k,x,z,half){let n=0;if(x==null)do{x=rnd(-W+.5,W-.5);z=rnd(-D+.5,D-.55)+CZ}while((Math.hypot(x-BIN.x,z-BIN.z)<1.15||S.items.some(q=>!q.in&&Math.hypot(q.x-x,q.z-z)<.82))&&n++<60);
@@ -57,7 +59,7 @@ function carry(dt,g){const q=S.load,d=Math.sign(S.vx),v=Math.abs(S.vx);S.mv=Math
 function crumble(q){S.load=null;S.broke++;S.total++;Kit.tire(11);Kit.sfx.huh();pop('감자가 부서졌다!',[S.x,1.9,S.z],'bad');say('작은 감자 두 개가 됐어요. 다시 캐요');q.in=3;Kit.scene.remove(q.m);S.items.splice(S.items.indexOf(q),1);const x=clamp(S.x,-W+.6,W-.6),z=clamp(S.z-.1,CZ-D+.6,CZ+D-.7);bury('p',x-.32,z,1);bury('p',x+.32,z+.12,1)}
 function spill(x,y,z,n,f){for(let i=0;i<n;i++)S.gr.push({x:x+rnd(-.4,.4),y,z:z+rnd(-.35,.3),vx:rnd(-f,f),vy:rnd(-.2,.9),vz:rnd(-f,f)*.6});if(S.gr.length>GR)S.gr.splice(0,S.gr.length-GR)}
 // 고양이와 물건들의 움직임
-function scene(dt){if(S.st==='swap'){S.t+=dt;if(S.t>.7&&!S.sw){S.sw=1;S.ci++;STAGE.cat=CATS[S.ci];cat.dress(CATS[S.ci])}if(S.t>1.3){S.sw=0;S.st='use';S.t=0;S.said=0;say(CATS[S.ci].name+'가 들어왔어요…')}}
+function scene(dt){if(S.st==='swap'){S.t+=dt;if(S.t>.7&&!S.sw){S.sw=1;S.ci++}if(S.t>1.3){S.sw=0;S.st='use';S.t=0;S.said=0;say(TUX.name+['','가 또 들어왔어요…','가 또 왔어요. 방금 치웠는데!','가 마지막이래요…'][S.ci])}}
  const g=S.g,t=S.n,pat=g?g.pat:100;
  if(S.st==='use'){S.t+=dt;const q=S.t;S.cz=ease(S.cz,q<2.7?1:0,4,dt);if(q>.9&&!S.said){S.said=1;pop('음…',[0,2.4,-1],'big');Kit.sfx.purr()}if(q>2.4&&S.said===1){S.said=2;for(let k=0;k<MORE;k++){bury(k?'s':'p');S.total++}pop('아이 시원해',[0,2.4,-1],'heart');Kit.sfx.meow()}if(q>3.4){S.st='wait';S.said=0;say('방금 치웠는데! 한 번 더 캐요')}}else S.cz=ease(S.cz,0,4,dt);
  const use=S.st==='use'&&S.t<2.6,hop=S.st==='use'?Math.abs(Math.sin(clamp(S.t*2,0,1)*Math.PI))*.5:0;body.position.set(.12*(1-S.cz),S.cz*.2+hop+.32,-D+CZ-.42+S.cz*2-(S.st==='swap'?Math.sin(clamp(S.t/1.3,0,1)*Math.PI)*2.4:0));const imp=clamp(1-pat/75,0,1);

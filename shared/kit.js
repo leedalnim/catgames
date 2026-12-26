@@ -8,9 +8,9 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>new T.Co
 /* ---------- 고양이 네 마리의 생김새 ---------- */
 const CATS={
  namul:{name:'나물',fur:'#e9cbab',tip:'#fff4e6',eye:'#4a3a30',iris:'#b5cc8e',nose:'#dd9185',bean:'#f4a9a2'},
- taeng:{name:'탱자',fur:'#fbb873',tip:'#fff0dc',eye:'#4a2f2a',nose:'#ef8a80',bean:'#f9a09c'},
+ taeng:{name:'탱자',fur:'#b3aba3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#ee8a8c',bean:'#f79a9a',stripe:'#645d5b'}, // 고등어 줄무늬
  yuja:{name:'유자',fur:'#f7e2b4',tip:'#fffaf0',eye:'#4d3a34',nose:'#ef8f90',bean:'#f8a6ab'},
- kongi:{name:'콩이',fur:'#5d5368',tip:'#75697f',eye:'#ffdc8c',nose:'#d98a9f',bean:'#d79aac',dark:1}
+ kongi:{name:'콩이',fur:'#45404d',tip:'#fffaf4',eye:'#ffd76a',nose:'#f09aa4',bean:'#e9a0ac',dark:1,tux:1} // 검정 턱시도
 };
 
 /* ---------- 저장 ---------- */
@@ -47,50 +47,88 @@ const curve=a=>new T.CatmullRomCurve3(a.map(v=>new T.Vector3(...v)));
 // 손으로 빚은 흔적을 높낮이로 그린 뒤, 빛을 받을 방향(r,g)과 높이(b)로 바꿔 둡니다. 0 도구로 새긴 털결, 1 알갱이, 2 손자국 난 점토
 function pattern(kind){const N=512,[c,g]=mk(N,N);g.fillStyle='#808080';g.fillRect(0,0,N,N);g.lineCap='round';let e=[17,91,53][kind];const r=()=>(e=e*16807%2147483647)/2147483647,all=(x,y,m,f)=>{for(const a of[-N,0,N])for(const b of[-N,0,N])if(x+a>-m&&x+a<N+m&&y+b>-m&&y+b<N+m)f(x+a,y+b)};
  const dent=(n,lo,hi,al)=>{for(let i=0;i<n;i++){const x=r()*N,y=r()*N,z=lo+r()*(hi-lo),v=r()<.55?0:255;all(x,y,z,(X,Y)=>{const q=g.createRadialGradient(X,Y,0,X,Y,z);q.addColorStop(0,`rgba(${v},${v},${v},${al})`);q.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=q;g.beginPath();g.arc(X,Y,z,0,TAU);g.fill()})}};
- dent(kind===1?30:46,40,110,kind===1?.12:.3);
- if(kind===0){for(let i=0;i<1100;i++){const x=r()*N,y=r()*N,l=14+r()*24,b=(r()-.5)*24+Math.sin(y/N*TAU)*9,w=2.5+r()*3.5;all(x,y,80,(X,Y)=>{for(const[o,v,a]of[[0,0,.15],[w*.8,255,.1]]){g.strokeStyle=`rgba(${v},${v},${v},${a})`;g.lineWidth=w;g.beginPath();g.moveTo(X+o,Y);g.quadraticCurveTo(X+o+b*.2,Y+l*.5,X+o+b,Y+l);g.stroke()}})}}
+ dent(kind===1?30:kind===2?60:40,46,120,kind===1?.12:.34);
+ if(kind===0){g.filter='blur(1.1px)';for(let i=0;i<1500;i++){const x=r()*N,y=r()*N,l=12+r()*17,b=(r()-.5)*9+Math.sin(y/N*TAU)*7+Math.cos(x/N*TAU)*5,w=3+r()*3;all(x,y,60,(X,Y)=>{for(const[o,v,a]of[[0,0,.13],[w*.75,255,.12]]){g.strokeStyle=`rgba(${v},${v},${v},${a})`;g.lineWidth=w;g.beginPath();g.moveTo(X+o,Y);g.quadraticCurveTo(X+o+b*.2,Y+l*.5,X+o+b,Y+l);g.stroke()}})}g.filter='none'}
  if(kind===1)for(let i=0;i<5200;i++){const x=r()*N,y=r()*N,z=3+r()*6;all(x,y,20,(X,Y)=>{const q=g.createRadialGradient(X,Y,0,X,Y,z);q.addColorStop(0,'rgba(255,255,255,.75)');q.addColorStop(.6,'rgba(150,150,150,.4)');q.addColorStop(1,'rgba(40,40,40,0)');g.fillStyle=q;g.beginPath();g.arc(X,Y,z,0,TAU);g.fill()})}
  if(kind===2){for(let i=0;i<9;i++){const x=r()*N,y=r()*N,a=r()*TAU;all(x,y,70,(X,Y)=>{g.save();g.translate(X,Y);g.rotate(a);g.scale(1,1.35);for(let k=3;k<44;k+=4.6){const f=.17*(1-k/48);g.strokeStyle=`rgba(0,0,0,${f})`;g.lineWidth=2;g.beginPath();g.arc(Math.sin(k)*1.5,k*.18,k,.15,TAU-.4);g.stroke()}g.restore()})}for(let i=0;i<60;i++){const x=r()*N,y=r()*N,l=14+r()*40,b=(r()-.5)*30;all(x,y,70,(X,Y)=>{g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(X,Y);g.quadraticCurveTo(X+l*.5,Y+b,X+l,Y+b*.4);g.stroke()})}}
- const im=g.getImageData(0,0,N,N),d=im.data,h=new Float32Array(N*N);for(let i=0;i<N*N;i++)h[i]=d[i*4]+(r()-.5)*(kind===2?5:3);const at=(x,y)=>h[((y+N)%N)*N+(x+N)%N];
+ const im=g.getImageData(0,0,N,N),d=im.data,h=new Float32Array(N*N);for(let i=0;i<N*N;i++)h[i]=d[i*4]+(r()-.5)*(kind===1?3:1.6);const at=(x,y)=>h[((y+N)%N)*N+(x+N)%N];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;d[i]=clamp(128+(at(x+1,y)-at(x-1,y))*2.2,0,255);d[i+1]=clamp(128-(at(x,y+1)-at(x,y-1))*2.2,0,255);d[i+2]=clamp(h[y*N+x],0,255)}g.putImageData(im,0,0);
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 // 모든 점토가 함께 쓰는 빛. lit()이 장면의 빛에서 옮겨 담습니다
 let PATS;const v3=()=>({value:new T.Vector3()}),LIT={sky:v3(),gnd:v3(),sunC:v3(),lampC:v3(),sunD:v3(),lampD:v3(),up:v3(),rimL:v3(),rimR:v3()},RIM={L:hex('#fff'),R:hex('#fff')};
 function lit(cm,L){cm.updateMatrixWorld();const V=cm.matrixWorldInverse,c=(u,q,k)=>u.value.set(q.r*k,q.g*k,q.b*k),d=(u,p)=>u.value.copy(p).normalize().transformDirection(V);c(LIT.sky,L.sky,L.amb);c(LIT.gnd,L.gnd,L.amb);c(LIT.sunC,L.sun,L.sunK);c(LIT.lampC,L.lamp,L.lampK);c(LIT.rimL,L.rl,1);c(LIT.rimR,L.rr,1);d(LIT.sunD,L.sunP);d(LIT.lampD,L.lampP);d(LIT.up,new T.Vector3(0,1,0))}
+// 무늬 세 장은 처음 한 번만 굽습니다
+const ink=()=>PATS=PATS||[pattern(0),pattern(1),pattern(2)];
 // kind: 0 털결을 새긴 점토, 1 알갱이(모래, 천), 2 매끈하게 문지른 점토. bump 굴곡, gloss 윤기, scale 무늬 크기
 function clay(kind=2,o={}){const{bump=1,gloss=1,scale=1,roughness,...q}=o,m=new T.MeshLambertMaterial(q);
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:{value:PATS[kind]},uS:{value:[.42,.8,.34][kind]*scale},uB:{value:[.55,.75,.62][kind]*bump},uG:{value:[.1,.03,.2][kind]*gloss},uRim:{value:[.42,.26,.24][kind]},uSky:LIT.sky,uGnd:LIT.gnd,uSunC:LIT.sunC,uLampC:LIT.lampC,uSunD:LIT.sunD,uLampD:LIT.lampD,uUp:LIT.up,uRL:LIT.rimL,uRR:LIT.rimR});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:{value:PATS[kind]},uS:{value:[.42,.8,.34][kind]*scale},uB:{value:[.5,.7,.5][kind]*bump},uG:{value:[.1,.03,.2][kind]*gloss},uW:{value:[.42,.12,.42][kind]},uRim:{value:[.62,.26,.24][kind]},uSky:LIT.sky,uGnd:LIT.gnd,uSunC:LIT.sunC,uLampC:LIT.lampC,uSunD:LIT.sunD,uLampD:LIT.lampD,uUp:LIT.up,uRL:LIT.rimL,uRR:LIT.rimR});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vO=normal;').replace('#include <project_vertex>','#include <project_vertex>\nvV=-mvPosition.xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;uniform mat3 normalMatrix;uniform sampler2D uT;uniform float uS,uB,uG,uRim;uniform vec3 uSky,uGnd,uSunC,uLampC,uSunD,uLampD,uUp,uRL,uRR;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;uniform mat3 normalMatrix;uniform sampler2D uT;uniform float uS,uB,uG,uRim,uW;uniform vec3 uSky,uGnd,uSunC,uLampC,uSunD,uLampD,uUp,uRL,uRR;')
    .replace(/\*\s*getShadowMask\(\)/g,'')
    .replace('#include <tonemapping_fragment>',`vec3 o0=normalize(vO),w=o0*o0;w*=w;w/=max(.001,w.x+w.y+w.z);vec3 a=texture2D(uT,vP.zy*uS).rgb-.5,b=texture2D(uT,vP.xz*uS).rgb-.5,c=texture2D(uT,vP.xy*uS).rgb-.5;
 vec3 gr=w.x*vec3(0.,a.g,a.r)+w.y*vec3(b.r,0.,-b.g)+w.z*vec3(c.r,c.g,0.);float ht=a.b*w.x+b.b*w.y+c.b*w.z;
-vec3 n0=normalize(normalMatrix*o0),n=normalize(normalMatrix*(o0-gr*uB*2.)),ve=normalize(vV);float sh=getShadowMask(),nl=clamp((dot(n,uSunD)+.22)/1.22,0.,1.);
+vec3 n0=normalize(normalMatrix*o0),n=normalize(normalMatrix*(o0-gr*uB*2.)),ve=normalize(vV);float sh=getShadowMask(),nl=clamp((dot(n,uSunD)+uW)/(1.+uW),0.,1.);
 vec3 li=mix(uGnd,uSky,dot(n,uUp)*.5+.5)+uSunC*nl*mix(.12,1.25,sh)+uLampC*max(0.,dot(n,uLampD));vec3 cl=diffuseColor.rgb*(.95+ht*.26);
-float lu=clamp(dot(li,vec3(.333)),0.,1.);vec3 col=cl*li+cl*cl*vec3(.24,.11,.1)*(1.-lu)+totalEmissiveRadiance;
+float lu=clamp(dot(li,vec3(.333)),0.,1.);float nd=dot(n0,uSunD);vec3 col=cl*li+cl*cl*vec3(.26,.1,.09)*(1.-lu)+cl*vec3(.13,.03,.02)*step(.3,uW)*smoothstep(-.5,.05,nd)*smoothstep(.65,.1,nd)+totalEmissiveRadiance;
 col+=pow(max(0.,dot(n,normalize(uSunD+ve))),22.)*uG*mix(.25,1.,sh)*uSunC*1.7;float fr=1.-clamp(dot(n0,ve),0.,1.);
-gl_FragColor.rgb=mix(col,mix(uRL,uRR,smoothstep(-.5,.5,n0.x)),fr*fr*fr*uRim);
+col=mix(col,1.-(1.-.8)*exp(-(max(col,.8)-.8)/.2),step(.8,col));gl_FragColor.rgb=mix(col,mix(uRL,uRR,smoothstep(-.5,.5,n0.x)),fr*fr*fr*uRim);
 #include <tonemapping_fragment>`)};
- m.customProgramCacheKey=()=>'clay3';return m}
+ m.customProgramCacheKey=()=>'clay4';return m}
+/* ---------- 녹여 붙이기: 여러 덩어리를 이음새 없이 한 덩어리로 ----------
+   E(가운데, 반지름, 옵션) 타원 덩어리, L(시작, 끝, 굵기, 굵기, 옵션) 길쭉한 덩어리
+   옵션: k 녹아 붙는 정도, sub 파내기, col 그 덩어리의 색, fz 앞뒤로 납작하게
+   틈새 그늘(ao)까지 한 번만 구워 두므로 게임 중에는 계산이 없습니다 */
+const E=(c,r,o={})=>({c,r,k:.2,...o,d(x,y,z){const X=x-c[0],Y=y-c[1],Z=z-c[2],a=Math.hypot(X/r[0],Y/r[1],Z/r[2]),b=Math.hypot(X/r[0]/r[0],Y/r[1]/r[1],Z/r[2]/r[2]);return b<1e-6?-Math.min(...r):a*(a-1)/b}}),
+ L=(a,b,ra,rb,o={})=>{const v=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],q=v[0]**2+v[1]**2+v[2]**2,f=o.fz||1,m=Math.max(ra,rb);return{c:[0,1,2].map(i=>(a[i]+b[i])/2),r:[0,1,2].map(i=>Math.abs(v[i])/2+m),k:.2,...o,d(x,y,z){const X=x-a[0],Y=y-a[1],Z=z-a[2],h=clamp((X*v[0]+Y*v[1]+Z*v[2])/q,0,1);return Math.hypot(X-h*v[0],Y-h*v[1],(Z-h*v[2])*f)-ra-(rb-ra)*h}}};
+function field(P){return(x,y,z)=>{let d=1e3;for(const p of P){const b=p.sub?-p.d(x,y,z):p.d(x,y,z),k=p.k;if(p.sub){const h=clamp(.5-.5*(d-b)/k,0,1);d=d+(b-d)*h+k*h*(1-h)}else if(b<d+k){const h=clamp(.5+.5*(d-b)/k,0,1);d=d+(b-d)*h-k*h*(1-h)}}return d}}
+function melt(P,{step=.07,paint:pf,occ=[],shade=1}={}){const D=field(P),A=[1e3,1e3,1e3],B=[-1e3,-1e3,-1e3];for(const p of P)if(!p.sub)for(let i=0;i<3;i++){A[i]=Math.min(A[i],p.c[i]-p.r[i]-.12);B[i]=Math.max(B[i],p.c[i]+p.r[i]+.12)}
+ const n=[0,1,2].map(i=>Math.ceil((B[i]-A[i])/step)+1),[nx,ny,nz]=n,V=new Float32Array(nx*ny*nz),id=(i,j,k)=>i+nx*(j+ny*k);
+ for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)V[id(i,j,k)]=D(A[0]+i*step,A[1]+j*step,A[2]+k*step);
+ const vi=new Int32Array(V.length).fill(-1),pos=[],ix=[];
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const o=id(i,j,k);let m=0,sx=0,sy=0,sz=0;const v=c=>V[o+(c&1)+(c&2?nx:0)+(c&4?nx*ny:0)];let neg=0;for(let c=0;c<8;c++)if(v(c)<0)neg++;if(!neg||neg===8)continue;
+  for(let c=0;c<8;c++)for(const a of[1,2,4]){if(c&a)continue;const u=v(c),w=v(c|a);if(u<0===w<0)continue;const t=u/(u-w);sx+=(c&1)+(a===1?t:0);sy+=(c>>1&1)+(a===2?t:0);sz+=(c>>2&1)+(a===4?t:0);m++}
+  vi[o]=pos.length/3;pos.push(A[0]+(i+sx/m)*step,A[1]+(j+sy/m)*step,A[2]+(k+sz/m)*step)}
+ const quad=(a,b,c,d,f)=>f?ix.push(a,b,c,a,c,d):ix.push(a,c,b,a,d,c),X=nx,Y=nx*ny;
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=id(i,j,k),u=V[o]<0;if(u!==V[o+1]<0)quad(vi[o-X-Y],vi[o-Y],vi[o],vi[o-X],u);if(u!==V[o+X]<0)quad(vi[o-1-Y],vi[o-1],vi[o],vi[o-Y],u);if(u!==V[o+Y]<0)quad(vi[o-1-X],vi[o-X],vi[o],vi[o-1],u)}
+ // 표면에 꼭 맞추고, 방향과 그늘은 덩어리 식에서 바로 얻어 매끈하게
+ const N=new Float32Array(pos.length),ao=new Float32Array(pos.length/3),e=.012,O=occ.length?field(occ):null,grad=(x,y,z)=>{const a=D(x+e,y,z)-D(x-e,y,z),b=D(x,y+e,z)-D(x,y-e,z),c=D(x,y,z+e)-D(x,y,z-e),l=Math.hypot(a,b,c)||1;return[a/l,b/l,c/l]};
+ for(let i=0;i<ao.length;i++){let x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],g;for(let q=0;q<2;q++){g=grad(x,y,z);const d=clamp(D(x,y,z),-step,step);x-=g[0]*d;y-=g[1]*d;z-=g[2]*d}g=grad(x,y,z);pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;N.set(g,i*3);
+  let q=0;for(const[h,w]of[[.07,1.5],[.18,.9],[.42,.45]]){const X=x+g[0]*h,Y=y+g[1]*h,Z=z+g[2]*h;q+=Math.max(0,h-Math.min(D(X,Y,Z),O?O(X,Y,Z):1e3))*w}ao[i]=Math.exp(-q*1.9*shade)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(ix);g.userData={P,ao};if(pf)tint(g,pf);return g}
+// 덩어리에 색 입히기: 바탕색 함수 위에 col이 있는 덩어리 색을 얹고, 틈새는 더 진하고 따뜻하게
+function tint(g,pf){const p=g.attributes.position,{P,ao}=g.userData,a=new Float32Array(p.count*3),cs=P.map(q=>q.col&&hex(q.col));for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);let c=pf(x,y,z).clone(),d=1e3;P.forEach((q,n)=>{const b=q.d(x,y,z);if(q.sub){if(cs[n])c.lerp(cs[n],1-ss(0,.1,b));return}c.lerp(cs[n]||pf(x,y,z),n?ss(-.05,.05,d-b):1);d=Math.min(d,b)});
+  const o=1-ao[i];a[i*3]=c.r*(1-o*.42);a[i*3+1]=c.g*(1-o*.72);a[i*3+2]=c.b*(1-o*.72)}g.setAttribute('color',new T.BufferAttribute(a,3))}
 const add=(p,g,m,x=0,y=0,z=0,sh=true)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=sh;p.add(o);return o};
 function heartGeo(r){const s=new T.Shape();s.moveTo(0,-r);s.bezierCurveTo(-r*1.7,r*.1,-r*.9,r*1.3,0,r*.45);s.bezierCurveTo(r*.9,r*1.3,r*1.7,r*.1,0,-r);return new T.ExtrudeGeometry(s,{depth:r*.3,bevelEnabled:true,bevelSize:r*.22,bevelThickness:r*.22,bevelSegments:4,curveSegments:12})}
 // 고양이 머리. 얼굴은 +z를 봅니다. dress(고양이)로 색을, face({...})로 표정을 바꿉니다
-function makeCat(){const H=new T.Group();H.rotation.order='YXZ';const HX=1.2,HY=.92,HZ=.92,wide=y=>1-.09*y,Z=(x,y)=>HZ*Math.pow(Math.max(0,1-Math.abs(x/HX/wide(y/HY))**PN-Math.abs(y/HY)**PN),1/PN)+.09*Math.exp(-(x*x/.07+(y+.3)**2/.035));
- const M={fur:clay(0),skin:clay(0,{vertexColors:true}),eye:clay(),iris:clay(),line:clay(),nose:clay(),bean:clay(),wh:clay(),pink:clay(2,{color:'#ff9fb2'}),mouth:clay(2,{color:'#a8485c'})};
- const hg=blob(HX,HY,HZ,80,60,(x,y,z)=>{[x,y,z]=puffy(x,y,z);x*=wide(y);return[x,y,z+(z>0?.09*Math.exp(-((x*HX)**2/.07+(y*HY+.3)**2/.035))/HZ:0)]});add(H,hg,M.skin);
- const tip=(x,y,z)=>{const k=y>-.5?1-.56*Math.pow((y+.5)/1.5,1.25):1;return[x*k,y,z*k]},ears=[-1,1].map(s=>{const o=new T.Group();o.position.set(s*.7,.52,-.05);H.add(o);add(o,blob(.52,.56,.27,28,24,tip),M.fur,0,.2,0);add(o,blob(.32,.37,.11,22,18,tip),M.bean,-s*.02,.13,.165);return{o,s}});
- const eyes=[-1,1].map(s=>{const o=new T.Group();o.position.set(s*.47,0,Z(.47,0));o.rotation.set(-.02,s*.36,0);H.add(o);const e=new T.Group();e.position.z=.03;o.add(e);const ir=add(e,blob(.125,.155,.07,28,22),M.iris,0,0,-.005,false),pu=add(e,blob(.105,.145,.075,28,22),M.eye,0,0,0,false),sh=add(o,new T.TorusGeometry(.11,.028,10,24,Math.PI),M.eye,0,-.05,.02,false),br=add(o,blob(.1,.03,.03,16,10),M.line,0,.25,-.02,false);br.rotation.z=s*.42;return{e,ir,pu,sh,br}});
- add(H,blob(.088,.058,.05,24,18,(x,y,z)=>[x*(1+.38*y),y,z]),M.nose,0,-.18,Z(0,-.18)+.004,false);
- const smile=new T.Group();H.add(smile);for(const s of[-1,1])add(smile,new T.TubeGeometry(curve([[0,-.225],[.004,-.275],[.045,-.325],[.105,-.328],[.16,-.285]].map(([x,y])=>[s*x,y,Z(x,y)+.004])),24,.017,10),M.line,0,0,0,false);
- const open=new T.Group();H.add(open);open.position.set(0,-.4,Z(0,-.4)+.005);add(open,blob(.1,.09,.035,22,16),M.mouth,0,0,0,false);add(open,blob(.065,.04,.03,18,12),M.pink,0,-.035,.02,false);
- const tongue=add(H,blob(.066,.11,.035,18,12),M.pink,0,-.44,Z(0,-.42)+.045,false);
- for(const s of[-1,1])for(const k of[-1,0,1]){const y=-.25-k*.1,l=k?.92:1,c=curve([[s*.86,y,Z(.86,y)-.015],[s*(.86+.24*l),y+.025-k*.03,.63],[s*(.86+.43*l),y+.005-k*.075,.55],[s*(.86+.58*l),y-.05-k*.12,.45]]),g=new T.TubeGeometry(c,20,.02,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=Math.floor(i/9)/20,o=c.getPointAt(u),f=u>.99?0:1-.62*u;p.setXYZ(i,o.x+(p.getX(i)-o.x)*f,o.y+(p.getY(i)-o.y)*f,o.z+(p.getZ(i)-o.z)*f)}add(H,g,M.wh,0,0,0,false)}
- return{g:H,M,mouthZ:Z(0,-.4)+.05,open,
-  dress(c){const F=hex(c.fur),t=hex(c.tip),bl=hex('#ff8c9c');M.fur.color.set(c.fur);M.eye.color.set(c.eye);M.nose.color.set(c.nose);M.bean.color.set(c.bean);const ln=hex(c.dark?'#d9c8dd':'#6b4a48');M.line.color.copy(ln);M.wh.color.copy(mix(ln,hex('#fffaf2'),c.dark?.2:.6));eyes.forEach(e=>{e.ir.visible=!!c.iris;e.pu.scale.set(c.iris?.66:1,c.iris?.84:1,1);e.pu.position.z=c.iris?.02:0});if(c.iris)M.iris.color.set(c.iris);
-   paint(hg,(x,y,z)=>mix(mix(F,t,z>0?ss(1.25,.55,Math.hypot(x/.36,(y+.34)/.24)):0),bl,z>0?.5*ss(1.3,.3,Math.hypot((Math.abs(x)-.74)/.21,(y+.24)/.125)):0))},
-  face(o){const a=o.anger||0,q=o.sq||0;ears.forEach(e=>e.o.rotation.set(-.08-a*.25,0,-e.s*(.2+a*.62+(o.flick?.16:0))));eyes.forEach(e=>{e.e.visible=!o.shut;e.sh.visible=!!o.shut;e.br.visible=a>.45&&!o.shut&&!o.wide;e.e.position.set((o.lx||0)*.022,(o.ly||0)*.02,.03);e.e.scale.setScalar(o.wide?1.25:1)});open.visible=!!o.mouth;open.scale.setScalar(o.mouth||1);smile.visible=!o.mouth;tongue.visible=o.lick!=null;if(o.lick!=null){tongue.scale.y=.45+.75*o.lick;tongue.position.y=-.4-.05*o.lick}H.scale.set(1+q,1-q,1+q)}}}
+// 고양이 머리: 볼, 주둥이, 귀까지 한 덩어리. 입은 벌린 정도별로 미리 빚어 둔 것을 바꿔 끼웁니다
+// mouths 벌린 정도 목록, big 입 크기, seat 목이 닿는 자리에 그늘을 넣을 덩어리
+const HEADS={};
+function headGeo(o,big,step=.06){const key=o+'/'+big+'/'+step;if(HEADS[key])return HEADS[key];const P=[E([0,.02,0],[1.17,1,1]),E([-.45,-.28,.2],[.74,.62,.7],{k:.35}),E([.45,-.28,.2],[.74,.62,.7],{k:.35})];
+ for(const s of[-1,1])P.push(L([s*.56,.46,-.05],[s*.82,1.05,-.06],.5,.13,{k:.13,fz:1.6}),E([s*.72,.82,.36],[.19,.27,.18],{k:.12,sub:1,col:'ear'}));
+ if(o>0)P.push(E([0,-.5-.17*o*big,.74],[.27*big,.17*big,.36],{k:.18,col:'tip'}),E([0,-.46-.07*o*big,1.08],[(.12+.075*o)*big,(.03+.125*o)*big,.36],{k:.05,sub:1,col:'mouth'}));
+ for(const s of[-1,1])P.push(E([s*.14,-.32+.02*o,.935],[.178,.132,.13],{k:.026,col:'tip'}));
+ return HEADS[key]={P,g:melt(P,{step})}}
+// 고등어 줄무늬의 진하기(0~1). 이마의 세로줄과 볼 옆줄, 끝으로 갈수록 가늘어집니다
+function tabby(x,y,z){let s=0;const a=Math.abs(x),line=(d,w)=>{if(w>.004)s=Math.max(s,ss(w+.022,w-.022,d))};for(const[q,t,w]of[[0,.36,.062],[.24,.42,.058],[.47,.52,.05]])line(Math.abs(a-q*(.86+.3*y)),w*ss(t-.06,t+.26,y));
+ if(y<.5)for(const[q,w]of[[.2,.05],[-.03,.055],[-.5,.05]])line(Math.abs(y-q-(a-.8)*.22),w*ss(.8,1.08,a)*(z>-.75?1:.4));return s}
+function makeCat({mouths=[0,1],big=1,step}={}){const H=new T.Group();H.rotation.order='YXZ';const M={fur:clay(0,{bump:.2}),skin:clay(0,{vertexColors:true,bump:.2,gloss:.8}),eye:clay(2,{bump:0,gloss:3.4}),iris:clay(2,{bump:.2}),line:clay(2,{bump:.2}),nose:clay(2,{bump:.2,gloss:1.8}),bean:clay(2,{bump:.3}),wh:clay(2,{bump:.2}),pink:clay(2,{color:'#ff9aac',bump:.3,gloss:1.8}),white:clay(2,{color:'#ffffff',bump:0})};
+ const set=mouths.map(o=>{const h=headGeo(o,big,step),g=h.g.clone();g.userData={ao:h.g.userData.ao};const m=add(H,g,M.skin);m.visible=!o;return{o,g,m,P:h.P}}),D=field(headGeo(0,big,step).P),Z=(x,y)=>{let z=2;for(let i=0;i<40;i++){const d=D(x,y,z);if(d<.002)break;z-=d*.8}return z},put=(x,y,z=0)=>{const o=new T.Group();o.position.set(x,y,Z(x,y)+z);const e=.03,a=(Z(x+e,y)-Z(x-e,y))/2/e,b=(Z(x,y+e)-Z(x,y-e))/2/e;o.rotation.set(Math.atan(b)*.7,-Math.atan(a)*.8,0);H.add(o);return o};
+ // 작고 단순한 눈
+ const eyes=[-1,1].map(s=>{const o=put(s*.5,-.07),e=new T.Group();o.add(e);const ir=add(e,blob(.135,.15,.07,28,22),M.iris,0,0,-.004,false),pu=add(e,blob(.105,.122,.085,30,24),M.eye,0,0,.004,false),hl=add(e,blob(.032,.034,.014,12,10),M.white,-.034,.048,.079,false),sh=add(o,new T.TubeGeometry(curve([[-.14,-.035,0],[-.08,.04,.022],[0,.066,.028],[.08,.04,.022],[.14,-.035,0]]),22,.026,10),M.eye,0,0,.012,false),br=add(o,blob(.1,.028,.03,16,10),M.line,0,.27,.0,false);br.rotation.z=s*.42;return{e,ir,pu,hl,sh,br,s}});
+ const nose=put(0,-.205,.0);add(nose,blob(.07,.046,.05,26,20,(x,y,z)=>[x*(1+.36*y),y,z]),M.nose,0,0,.012,false);
+ const teeth=new T.Group();H.add(teeth);
+ const tongue=add(H,blob(.1*big,.05*big,.17,24,18),M.pink,0,0,0,false),lick=add(H,blob(.075,.11,.04,18,14),M.pink,0,-.47,Z(0,-.45)+.05,false);
+ for(const s of[-1,1])for(const k of[0,1]){const y=-.24-k*.13,z=Z(s*.7,y),c=curve([[s*.7,y,z-.02],[s*.8,y+.02-k*.04,z+.03],[s*.94,y+.03-k*.08,z-.02],[s*1.08,y+.03-k*.13,z-.12]]),g=new T.TubeGeometry(c,20,.026,8),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=Math.floor(i/9)/20,o=c.getPointAt(u),f=1-.35*u;p.setXYZ(i,o.x+(p.getX(i)-o.x)*f,o.y+(p.getY(i)-o.y)*f,o.z+(p.getZ(i)-o.z)*f)}add(H,g,M.wh,0,0,0,false)}
+ let cur=0;return{g:H,M,eyes,nose,tongue,set,Z,mouthZ:Z(0,-.45),get mouthO(){return set[cur].o},
+  dress(c){const F=hex(c.fur),t=hex(c.tip),bl=hex('#ff8596'),map={tip:c.tip,ear:c.bean,mouth:'#c2586e'};M.fur.color.set(c.fur);M.eye.color.set(c.dark?'#2a2433':'#33231f');M.nose.color.set(c.nose);M.bean.color.set(c.bean);M.line.color.set(c.dark?'#d9c8dd':'#7a5546');M.wh.color.copy(mix(hex(c.dark?'#d9c8dd':'#9a6f58'),hex('#fffaf2'),c.dark?.2:.25));eyes.forEach(e=>{e.ir.visible=!!c.dark;e.pu.scale.setScalar(c.dark?.86:1);e.pu.position.z=c.dark?.014:.004});M.iris.color.set(c.eye);if(c.dark)eyes.forEach(e=>e.sh.material=M.line);
+   const st=c.stripe&&hex(c.stripe),f=(x,y,z)=>{const F1=st?mix(F,st,.92*tabby(x,y,z)):F;if(z<.1)return F1;if(c.tux){const w=Math.max(ss(.07,-.07,Math.hypot(x/1.15,(y+.52)/.95)-.42),ss(.05,-.04,Math.abs(x)-.15*ss(.5,-.1,y))*ss(.52,.4,y)*ss(-.6,-.3,y));return mix(mix(F,t,w),bl,.4*ss(1.25,.1,Math.hypot((Math.abs(x)-.76)/.2,(y+.27)/.12)))}let q=mix(F1,t,.95*ss(1.5,.3,Math.hypot(x/.5,(y+.42)/.32)));return mix(q,bl,.72*ss(1.3,.1,Math.hypot((Math.abs(x)-.74)/.22,(y+.29)/.15)))};set.forEach(q=>{q.g.userData.P=q.P.map(p=>p.col?{...p,col:map[p.col]}:p);tint(q.g,f)})},
+  face(o){const a=o.anger||0,q=o.sq||0,m=Math.min(1,o.mouth||0);let n=0;set.forEach((v,i)=>{if(Math.abs(v.o-m)<Math.abs(set[n].o-m))n=i});if(n!==cur){set[cur].m.visible=false;set[n].m.visible=true;cur=n}const op=set[cur].o;
+   eyes.forEach(e=>{e.e.visible=!o.shut;e.sh.visible=!!o.shut;e.br.visible=a>.45&&!o.shut&&!o.wide;e.e.position.set((o.lx||0)*.016,(o.ly||0)*.014,0);e.pu.position.x=(o.lx||0)*.018;e.pu.position.y=(o.ly||0)*.016;e.e.scale.setScalar(o.wide?1.24:1)});
+   tongue.visible=op>.2;tongue.position.set(0,-.47-.15*op*big,1.0);tongue.rotation.x=.25;lick.visible=o.lick!=null&&o.lick!==false&&!op;if(lick.visible){const l=o.lick===true?1:o.lick;lick.scale.y=.45+.75*l;lick.position.y=-.43-.05*l}H.scale.set(1+q,1-q,1+q)}}}
 // 통통한 점토 손. 손가락은 아래(-y)를 봅니다
-function makeHand(sleeve){const h=new T.Group(),sk=clay(2,{color:'#ffdcc8'});add(h,blob(.43,.36,.23,28,22,puffy),sk);[[-.3,-.24,.2,.2],[-.1,-.31,.23,.06],[.11,-.31,.23,-.06],[.31,-.24,.2,-.2]].forEach(([x,y,l,r])=>{add(h,blob(.135,l,.15,20,16,puffy),sk,x,y,.02).rotation.z=-r});add(h,blob(.13,.22,.15,20,16,puffy),sk,.46,.06,.03).rotation.z=-.7;add(h,blob(.31,.3,.2,20,16),sk,0,.3,0);add(h,blob(.38,1.5,.28,24,20),sleeve,0,1.75,-.05);return h}
+function makeHand(sleeve){const h=new T.Group(),sk=clay(2,{vertexColors:true,bump:.3}),base=hex('#ffd9c6'),tipc=hex('#ffb9ac'),P=[E([0,0,0],[.42,.36,.23]),L([0,.2,0],[0,.62,0],.3,.27,{k:.2})];[[-.29,-.2,-.36,-.46],[-.1,-.28,-.13,-.62],[.1,-.28,.12,-.62],[.29,-.2,.34,-.48]].forEach(([a,b,c,d])=>P.push(L([a,b,.02],[c,d,.05],.135,.118,{k:.07})));P.push(L([.3,.05,.04],[.56,-.14,.1],.14,.115,{k:.12}));
+ add(h,melt(P,{step:.055,paint:(x,y)=>mix(base,tipc,.45*ss(-.42,-.72,y)+.35*ss(.42,.62,x))}),sk);add(h,blob(.38,1.5,.28,24,20),sleeve,0,1.95,-.05);return h}
 
 /* ---------- 화면 틀 ---------- */
 // 단추, 글씨, 제목을 점토처럼 빚는 필터와 점토판 테두리
@@ -130,7 +168,7 @@ function home(to){G=null;paused=false;for(const k of['top','sc','hint','end','re
 function labels(){C.stages.forEach((s,i)=>{const e=$('s'+i),o=openStage(i),b=e.querySelector('button');e.querySelector('h2').textContent=o?s.name:'아직 잠겼어요';e.querySelector('p').textContent=o?(save.pts[i]?`최고 ${save.pts[i].toLocaleString()}점`:s.line):'앞 단계를 끝내면 열려요';e.querySelector('div').innerHTML=bells(save.best[i]||0);b.textContent=o?'시작':'잠김';b.disabled=!o})}
 function go(i,smooth=true){const b=$('stages'),e=$('s'+i);b.scrollTo({left:e.offsetLeft+e.offsetWidth/2-b.clientWidth/2,behavior:smooth&&!calm?'smooth':'instant'});mark(i)}
 function mark(i){cur=i;C.stages.forEach((_,k)=>$('s'+k).classList.toggle('on',k===i));look(i);C.enter(i,null,false)}
-const ratio=()=>Math.min([1.6,1.25,1,.8][quality],devicePixelRatio||1);
+const ratio=()=>Math.min([2,1.5,1.15,.85][quality],devicePixelRatio||1);
 function fit(){CW=$('app').clientWidth;CH=$('app').clientHeight;if(!CW)return;R3.setPixelRatio(ratio());R3.setSize(CW,CH,false);cam.aspect=CW/CH;C.view(CW,CH,!!G);cam.updateProjectionMatrix();cam.updateMatrixWorld();$('app').classList.toggle('lite',quality>1);R3.shadowMap.needsUpdate=true}
 let last=0,slow=0,fr=0,tick=0;
 function frame(dt){if(G){G.t+=dt;if(!G.over)music(dt,C.music||{bpm:88,key:262});C.step(dt,G);hud()}else C.idle(dt,cur)}
@@ -147,7 +185,7 @@ function start(c){C=c;load(c.id);quality=clamp(save.q|0,0,3);
  <div id="rest" class="sheet" hidden><div class="panel quilt"><div class="rib clay">잠깐 쉬는 중</div><nav><button id="cont" class="clay mint">이어서 하기</button><button id="snd" class="clay milk"></button><button id="redo" class="clay milk">처음부터</button><button id="back" class="clay">단계 고르기</button></nav></div></div>
  <div id="end" class="sheet" hidden><div class="panel quilt"><div class="rib clay" id="et"></div><div id="es"></div><div id="score"></div><div id="nums"></div><p id="em"></p><nav><button id="next" class="clay mint"></button><button id="again" class="clay milk">다시 하기</button><button id="list" class="clay">단계 고르기</button></nav></div></div></main>`);
  const cv=$('cv');try{R3=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('stages').textContent='이 기기에서 3D 화면을 열지 못했어요.';return}
- R3.shadowMap.enabled=true;R3.shadowMap.type=T.VSMShadowMap;R3.shadowMap.autoUpdate=false;PATS=[pattern(0),pattern(1),pattern(2)];scene=new T.Scene();cam=new T.PerspectiveCamera(24,1,1,80);hemi=new T.HemisphereLight(0xffffff,0xffffff,.7);sun=new T.DirectionalLight(0xffffff,.5);sun.castShadow=true;sun.shadow.mapSize.set(512,512);Object.assign(sun.shadow.camera,{left:-(c.reach||4.5),right:c.reach||4.5,top:c.reach||4.5,bottom:-(c.reach||4.5),near:1,far:24});sun.shadow.radius=4;sun.shadow.bias=-.004;sun.shadow.normalBias=.05;sun.position.set(...(c.sunAt||[-5,6.5,6]));lamp=new T.DirectionalLight(0xffffff,.2);lamp.position.set(6,1.5,3);scene.add(hemi,sun,lamp);
+ R3.shadowMap.enabled=true;R3.shadowMap.type=T.VSMShadowMap;R3.shadowMap.autoUpdate=false;ink();scene=new T.Scene();cam=new T.PerspectiveCamera(24,1,1,80);hemi=new T.HemisphereLight(0xffffff,0xffffff,.7);sun=new T.DirectionalLight(0xffffff,.5);sun.castShadow=true;sun.shadow.mapSize.set(512,512);Object.assign(sun.shadow.camera,{left:-(c.reach||4.5),right:c.reach||4.5,top:c.reach||4.5,bottom:-(c.reach||4.5),near:1,far:24});sun.shadow.radius=4;sun.shadow.bias=-.004;sun.shadow.normalBias=.05;sun.position.set(...(c.sunAt||[-5,6.5,6]));lamp=new T.DirectionalLight(0xffffff,.2);lamp.position.set(6,1.5,3);scene.add(hemi,sun,lamp);
  Object.assign(K,{scene,cam});BELL=castBells();(c.cats||[...new Set(c.stages.map(q=>q.cat))]).forEach(castMood);c.build(scene);
  const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  cv.addEventListener('pointerdown',e=>{if(!G||G.over||paused)return;e.preventDefault();audio();[PT.x,PT.y]=xy(e);PT.down=PT.seen=true;PT.id=e.pointerId;PT.mouse=e.pointerType==='mouse';try{cv.setPointerCapture(e.pointerId)}catch(_){}c.press&&c.press(G)});
@@ -161,5 +199,5 @@ function start(c){C=c;load(c.id);quality=clamp(save.q|0,0,3);
  if(c.direct){for(const i of['back','list']){$(i).textContent='다른 게임 하기';$(i).classList.add('hub');$(i).onclick=()=>location.href='../../index.html'}begin(0)}else home(0);new ResizeObserver(()=>{fit();if(!G)go(cur,false)}).observe($('app'));requestAnimationFrame(loop)}
 const LIGHT={day:{amb:['#ffffff','#ead9d6',.68],sun:['#fff6de',.5],lamp:['#cfe8ff',.16],rim:['#fffbe2','#d7efff']},sunset:{amb:['#fff1e2','#f0c8bd',.7],sun:['#ffeccb',.52],lamp:['#ff9f9f',.18],rim:['#fff0ae','#ffc0c4']},pink:{amb:['#fff5f2','#efc6ce',.68],sun:['#fff4e6',.5],lamp:['#ffb3c8',.22],rim:['#fff8dc','#ffc8e2']},night:{amb:['#e9e6ff','#bfa2c6',.68],sun:['#c9d3ff',.5],lamp:['#ffb86a',.42],rim:['#bcd0ff','#ffc493']}};
 const ROOM={day:{wall:['#f3ead8','#e6d6bf'],win:'#fffef0',sky:'#ffffff',floor:'#e0bd98',soft:'#f4ead6',post:'#cfae8a'},sunset:{wall:['#f8d0a4','#e9a68a'],win:'#ffeab0',sky:'#ffc978',floor:'#d99f78',soft:'#fbe3c8',post:'#c58e68',lamp:'#ffd27a'},pink:{wall:['#f7dcda','#e2b0bd'],win:'#fff6e6',sky:'#fff0e0',floor:'#dfb3a4',soft:'#fdeeea',post:'#cf9d98'},night:{wall:['#5b5486','#3a355f'],win:'#b9c6ff',sky:'#8fa0ea',floor:'#5d5078',soft:'#8d83b0',post:'#6d5f8c',lamp:'#ffcf86',night:1}};
-const K={T,$,TAU,rnd,clamp,ss,ease,calm,hex,mix,CATS,LIGHT,ROOM,noise,tone,pluck,sfx,buzz,blob,puffy,paint,curve,clay,add,heartGeo,makeCat,makeHand,spot,onPlane,pop,say,cheer,tire,end,PT,start,
+const K={T,$,TAU,rnd,clamp,ss,ease,calm,hex,mix,CATS,LIGHT,ROOM,noise,tone,pluck,sfx,buzz,blob,puffy,paint,curve,clay,E,L,melt,tint,ink,lit,add,heartGeo,tabby,makeCat,makeHand,spot,onPlane,pop,say,cheer,tire,end,PT,start,
  test:{begin,frame,home,G:()=>G,quiet:()=>snd=false,draw:()=>{R3.shadowMap.needsUpdate=true;light();R3.render(scene,cam)}}};return K})();

@@ -13,10 +13,6 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <radialGradient id="bellOn" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".4" stop-color="#ffcd57"/><stop offset=".78" stop-color="#f8b840"/><stop offset="1" stop-color="#e89f33"/></radialGradient>
- <radialGradient id="bellOff" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="#fbeee3"/><stop offset=".45" stop-color="#efdccd"/><stop offset="1" stop-color="#e0c9b9"/></radialGradient>
- <radialGradient id="bellHi"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <filter id="bellClay" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="1" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" result="s"/><feDiffuseLighting in="n" surfaceScale="2.2" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="64"/></feDiffuseLighting><feGaussianBlur in="d" stdDeviation="1" result="l"/><feBlend in="s" in2="l" mode="multiply" result="b"/><feComposite in="b" in2="s" operator="in"/></filter>
  <!-- 단추 점토: 겉면은 손으로 누른 결, 어두운 글자와 그림만 골라 도톰하게 올립니다 -->
  <filter id="btnClay" x="-35%" y="-35%" width="170%" height="200%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5" result="n"/>
@@ -57,29 +53,21 @@
   <feMerge><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="base"/><feMergeNode in="sh"/><feMergeNode in="top"/><feMergeNode in="hi"/></feMerge>
  </filter>
 </defs></svg>
-<main id="home">
-  <a id="hub" class="clay" href="../../" aria-label="캣게임즈 게임 목록으로"><svg viewBox="0 0 28 28" fill="none" stroke="#8a5a3c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13.500 14 5l10 8.500M7 12v11h14V12"/></svg></a>
-  <header><h1>고양이 발톱깎기</h1><div id="total" class="quilt"></div></header>
-  <div id="wrap"><button class="arr clay" id="prev" aria-label="이전 고양이"><svg viewBox="0 0 22 22"><path d="M14 4 7 11l7 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div id="cats" tabindex="0" aria-label="고양이 단계 카드"></div>
-  <button class="arr clay" id="nx" aria-label="다음 고양이"><svg viewBox="0 0 22 22"><path d="m8 4 7 7-7 7" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <div id="dots" aria-hidden="true"></div>
-</main>
-
-<main id="play" hidden>
+<main id="play">
   <div id="stage"><canvas id="cv" aria-label="고양이와 앞발. 음악에 맞춰 누르거나 문지르세요. 키보드는 디, 에프, 제이, 케이와 좌우 화살표, 스페이스."></canvas><canvas id="nt" aria-hidden="true"></canvas><div id="think" aria-live="polite" hidden><span></span></div><div id="fx" aria-hidden="true"></div></div>
   <div id="top"><button id="pause" class="clay" aria-label="잠깐 쉬기"><svg viewBox="0 0 34 34" fill="#8a5a3c"><rect x="7" y="13" width="8" height="17" rx="4"/><rect x="19" y="13" width="8" height="17" rx="4"/><circle cx="6" cy="7" r="3.4"/><circle cx="13" cy="4.4" r="3.4"/><circle cx="21" cy="4.4" r="3.4"/><circle cx="28" cy="7" r="3.4"/></svg></button>
     <div id="bar" role="meter" aria-label="인내심"><div id="fill"><svg id="mood" viewBox="-26 -26 52 52" aria-hidden="true"></svg></div></div></div>
   <div id="sc"><b id="pts">0</b><b id="combo"></b></div>
   <div id="ban" aria-live="polite"></div>
-  <div id="foot"><button id="churu" class="clay" aria-label="츄르 주기"><svg viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(38 25 25)"><rect x="17" y="12" width="16" height="35" rx="6" fill="#ff9fb2"/><rect x="17" y="22" width="16" height="13" fill="#fff6e9"/><path d="M25 32c-6-4-4-8-1.500-7.500L25 26l1.500-1.500C29 24 31 28 25 32Z" fill="#ff7f97"/><path d="M20 12h10l-2-6h-6Z" fill="#ffd9e0"/><ellipse cx="25" cy="4.500" rx="4.500" ry="3.500" fill="#e9b27c"/></g></svg><i id="cn">3</i></button>
+  <div id="foot"><button id="churu" class="clay" aria-label="츄르 주기"><svg viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(38 25 25)"><rect x="17" y="12" width="16" height="35" rx="6" fill="#ff9fb2"/><rect x="17" y="22" width="16" height="13" fill="#fff6e9"/><path d="M25 32c-6-4-4-8-1.500-7.500L25 26l1.500-1.500C29 24 31 28 25 32Z" fill="#ff7f97"/><path d="M20 12h10l-2-6h-6Z" fill="#ffd9e0"/><ellipse cx="25" cy="4.500" rx="4.500" ry="3.500" fill="#e9b27c"/></g></svg><i id="cn">2</i></button>
     <div id="yarn"><p id="hint"></p><div id="line" aria-hidden="true"><div id="thr"></div><svg id="ball" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#ff9fb2"/><g fill="none" stroke="#e2708b" stroke-width="2.200" stroke-linecap="round"><path d="M4 13c8-6 18-6 26 0M3 19c9-6 19-6 28 0M8 27c2-10 8-18 17-22M14 32c1-9 6-17 15-21"/></g></svg></div></div></div>
-  <div id="rest" class="sheet" hidden><div class="panel quilt"><div class="rib clay">잠깐 쉬는 중</div><nav><button id="cont" class="clay" style="--c:#a9dcc4;--d:#5fa98a">이어서 하기</button><button id="snd" class="clay" style="--c:#ffe2b0;--d:#d9a45a"></button><button id="redo" class="clay" style="--c:#ffe2b0;--d:#d9a45a">처음부터</button><button id="back" class="clay">고양이 고르기</button></nav></div></div>
+  <div id="rest" class="sheet" hidden><div class="panel quilt"><div class="rib clay">잠깐 쉬는 중</div><nav><button id="cont" class="clay" style="--c:#a9dcc4;--d:#5fa98a">이어서 하기</button><button id="snd" class="clay" style="--c:#ffe2b0;--d:#d9a45a"></button><button id="redo" class="clay" style="--c:#ffe2b0;--d:#d9a45a">처음부터</button><button id="back" class="clay hub">다른 게임 하기</button></nav></div></div>
   <div id="end" class="sheet" hidden><div class="panel quilt"><div class="rib clay" id="et"></div><div id="stars"></div><div id="score"></div><div id="nums"></div><p id="em"></p>
-    <nav><button id="next" class="clay" style="--c:#a9dcc4;--d:#5fa98a"></button><button id="again" class="clay" style="--c:#ffe2b0;--d:#d9a45a">다시 하기</button><button id="list" class="clay">고양이 고르기</button></nav></div></div>
+    <nav><button id="again" class="clay" style="--c:#a9dcc4;--d:#5fa98a">다시 하기</button><button id="list" class="clay hub">다른 게임 하기</button></nav></div></div>
 </main>
 
 <script src="../../shared/vendor/three-r128.min.js"></script>
+<script src="../../shared/kit.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
