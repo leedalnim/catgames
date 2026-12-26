@@ -9,8 +9,13 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>new T.Co
 const CATS={
  namul:{name:'나물',fur:'#e9cbab',tip:'#fff4e6',eye:'#4a3a30',iris:'#b5cc8e',nose:'#dd9185',bean:'#f4a9a2'},
  taeng:{name:'탱자',fur:'#b3aba3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#ee8a8c',bean:'#f79a9a',stripe:'#645d5b'}, // 고등어 줄무늬
- yuja:{name:'유자',fur:'#f7e2b4',tip:'#fffaf0',eye:'#4d3a34',nose:'#ef8f90',bean:'#f8a6ab'},
- kongi:{name:'콩이',fur:'#45404d',tip:'#fffaf4',eye:'#ffd76a',nose:'#f09aa4',bean:'#e9a0ac',dark:1,tux:1} // 검정 턱시도
+ yuja:{name:'유자',fur:'#cdb08e',tip:'#fffaf2',eye:'#4d3a34',nose:'#ef8f90',bean:'#f8a6ab',stripe:'#7d5d49',coat:'tabby2',tux:1}, // 갈색 고등어에 흰 양말. 탱자와 다르게 끊어진 줄무늬
+ kongi:{name:'콩이',fur:'#45404d',tip:'#fffaf4',eye:'#ffd76a',nose:'#f09aa4',bean:'#e9a0ac',dark:1,tux:1}, // 검정 턱시도
+ // 동네 코숏들. stripe와 patch는 무늬 두 가지 색, coat는 무늬 모양
+ cow:{name:'젖소',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#4a4550',coat:'cow'},
+ calico:{name:'삼색이',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#f0a45c',patch:'#4b4550',coat:'calico'},
+ tortie:{name:'카오스',fur:'#dd9659',tip:'#f6d3ad',eye:'#ffd76a',nose:'#d98a86',bean:'#f3aaa4',stripe:'#574b50',patch:'#efc48f',coat:'tortie',dark:1},
+ cheese:{name:'치즈',fur:'#f8bd78',tip:'#fff6e8',eye:'#4a2f2a',nose:'#ef8a80',bean:'#f9a09c',stripe:'#e08f42',coat:'tabby'}
 };
 
 /* ---------- 저장 ---------- */
@@ -50,20 +55,20 @@ function lit(cm,L){cm.updateMatrixWorld();const V=cm.matrixWorldInverse,c=(u,q,k
 // 무늬 세 장은 미리 구워 둔 그림(shared/clay.js)을 펴기만 합니다
 const maps=()=>Promise.all(window.CLAY_MAPS.map(u=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u}))).then(a=>{PATS=a.map(m=>{const t=new T.Texture(m);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return t})});
 // kind: 0 털결을 새긴 점토, 1 알갱이(모래, 천), 2 매끈하게 문지른 점토. bump 굴곡, gloss 윤기, scale 무늬 크기
-function clay(kind=2,o={}){const{bump=1,gloss=1,scale=1,shadow=1,coat,roughness,...q}=o,m=new T.MeshLambertMaterial(q);m.userData.coat={value:new T.Vector3(1,1,1)};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:{value:PATS[kind]},uS:{value:[.42,.8,.34][kind]*scale},uB:{value:[.5,.7,.5][kind]*bump},uG:{value:[.1,.03,.2][kind]*gloss},uW:{value:[.42,.12,.42][kind]},uSh:{value:1.25-1.13*shadow},uCo:m.userData.coat,uRim:{value:[.62,.26,.24][kind]},uSky:LIT.sky,uGnd:LIT.gnd,uSunC:LIT.sunC,uLampC:LIT.lampC,uSunD:LIT.sunD,uLampD:LIT.lampD,uUp:LIT.up,uRL:LIT.rimL,uRR:LIT.rimR});
+function clay(kind=2,o={}){const{bump=1,gloss=1,scale=1,shadow=1,coat,coat2,roughness,...q}=o,m=new T.MeshLambertMaterial(q);m.userData.coat={value:new T.Vector3(1,1,1)};m.userData.coat2={value:new T.Vector3(1,1,1)};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:{value:PATS[kind]},uS:{value:[.42,.8,.34][kind]*scale},uB:{value:[.5,.7,.5][kind]*bump},uG:{value:[.1,.03,.2][kind]*gloss},uW:{value:[.42,.12,.42][kind]},uSh:{value:1.25-1.13*shadow},uCo:m.userData.coat,uCo2:m.userData.coat2,uRim:{value:[.62,.26,.24][kind]},uSky:LIT.sky,uGnd:LIT.gnd,uSunC:LIT.sunC,uLampC:LIT.lampC,uSunD:LIT.sunD,uLampD:LIT.lampD,uUp:LIT.up,uRL:LIT.rimL,uRR:LIT.rimR});
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vO=normal;').replace('#include <project_vertex>','#include <project_vertex>\nvV=-mvPosition.xyz;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;uniform mat3 normalMatrix;uniform sampler2D uT;uniform float uS,uB,uG,uRim,uW,uSh;uniform vec3 uCo;'+(coat?`\n${LN}float coat(vec3 p){${coat}}`:'')+'uniform vec3 uSky,uGnd,uSunC,uLampC,uSunD,uLampD,uUp,uRL,uRR;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vP,vO,vV;uniform mat3 normalMatrix;uniform sampler2D uT;uniform float uS,uB,uG,uRim,uW,uSh;uniform vec3 uCo,uCo2;'+(coat?`\n${LN}float coat(vec3 p){${coat}}${coat2?`\nfloat coat2(vec3 p){${coat2}}`:''}\n`:'')+'uniform vec3 uSky,uGnd,uSunC,uLampC,uSunD,uLampD,uUp,uRL,uRR;')
    .replace(/\*\s*getShadowMask\(\)/g,'')
    .replace('#include <tonemapping_fragment>',`vec3 o0=normalize(vO),w=o0*o0;w*=w;w/=max(.001,w.x+w.y+w.z);vec3 a=texture2D(uT,vP.zy*uS).rgb-.5,b=texture2D(uT,vP.xz*uS).rgb-.5,c=texture2D(uT,vP.xy*uS).rgb-.5;
 vec3 gr=w.x*vec3(0.,a.g,a.r)+w.y*vec3(b.r,0.,-b.g)+w.z*vec3(c.r,c.g,0.);float ht=a.b*w.x+b.b*w.y+c.b*w.z;
 vec3 n0=normalize(normalMatrix*o0),n=normalize(normalMatrix*(o0-gr*uB*2.)),ve=normalize(vV);float sh=getShadowMask(),nl=clamp((dot(n,uSunD)+uW)/(1.+uW),0.,1.);
-vec3 li=mix(uGnd,uSky,dot(n,uUp)*.5+.5)+uSunC*nl*mix(uSh,1.25,sh)+uLampC*max(0.,dot(n,uLampD));vec3 cl=diffuseColor.rgb*(.95+ht*.26)${coat?'*mix(vec3(1.),uCo,coat(vP))':''};
+vec3 li=mix(uGnd,uSky,dot(n,uUp)*.5+.5)+uSunC*nl*mix(uSh,1.25,sh)+uLampC*max(0.,dot(n,uLampD));vec3 cl=diffuseColor.rgb*(.95+ht*.26)${coat?'*'+(coat2?'mix(mix(vec3(1.),uCo,coat(vP)),uCo2,coat2(vP))':'mix(vec3(1.),uCo,coat(vP))'):''};
 float lu=clamp(dot(li,vec3(.333)),0.,1.);float nd=dot(n0,uSunD);vec3 col=cl*li+cl*cl*vec3(.26,.1,.09)*(1.-lu)+cl*vec3(.13,.03,.02)*step(.3,uW)*smoothstep(-.5,.05,nd)*smoothstep(.65,.1,nd)+totalEmissiveRadiance;
 col+=pow(max(0.,dot(n,normalize(uSunD+ve))),22.)*uG*mix(.25,1.,sh)*uSunC*1.7;float fr=1.-clamp(dot(n0,ve),0.,1.);
 col=mix(col,1.-(1.-.8)*exp(-(max(col,.8)-.8)/.2),step(.8,col));gl_FragColor.rgb=mix(col,mix(uRL,uRR,smoothstep(-.5,.5,n0.x)),fr*fr*fr*uRim);
 #include <tonemapping_fragment>`)};
- m.customProgramCacheKey=()=>'clay5'+(coat||'');return m}
+ m.customProgramCacheKey=()=>'clay6'+(coat||'')+(coat2||'');return m}
 /* ---------- 녹여 붙이기: 여러 덩어리를 이음새 없이 한 덩어리로 ----------
    E(가운데, 반지름, 옵션) 타원 덩어리, L(시작, 끝, 굵기, 굵기, 옵션) 길쭉한 덩어리
    옵션: k 녹아 붙는 정도, sub 파내기, col 그 덩어리의 색, fz 앞뒤로 납작하게
@@ -105,10 +110,19 @@ function headGeo(o,big,step=.06){const key=o+'/'+big+'/'+step;if(HEADS[key])retu
  for(const s of[-1,1])P.push(E([s*.14,-.32+.02*o,.935],[.178,.132,.132],{k:.036,col:'tip'}));
  return HEADS[key]={P,g:melt(P,{step,shade:.6})}}
 // 고등어 줄무늬: 이마의 세로줄과 볼 옆줄. 픽셀마다 그려서 선이 매끈합니다. ln(선까지 거리, 굵기)
-const LN='#define ln(d,w) (smoothstep(w+.016,w-.016,d)*smoothstep(.004,.03,w))\n',TABBY=`float a=abs(p.x),s=0.,k=.86+.3*p.y;
+const LN='#define ln(d,w) (smoothstep(w+.016,w-.016,d)*smoothstep(.004,.03,w))\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+e.yyy),f.x),f.y),f.z);}\n#define FACE (1.-smoothstep(.0,.06,p.z)*smoothstep(.36,.28,p.z)*smoothstep(.56,.66,p.y))*(1.-smoothstep(.36,.24,length(vec2(p.x,(p.y+.33)*1.35)))*step(.5,p.z))\nfloat pt(vec3 p,vec3 c,vec3 r){return smoothstep(.06,-.06,length((p-c)/r)-1.+(vn(p*3.2+c*9.)-.5)*.5)*(1.-smoothstep(.02,.08,p.z)*smoothstep(.34,.26,p.z)*smoothstep(.58,.68,p.y));}\n',TABBY=`float a=abs(p.x),s=0.,k=.86+.3*p.y;
  s=max(s,ln(a,.06*smoothstep(.3,.62,p.y)));s=max(s,ln(abs(a-.24*k),.056*smoothstep(.36,.68,p.y)));s=max(s,ln(abs(a-.47*k),.046*smoothstep(.46,.76,p.y)*smoothstep(.76,.64,p.y)));
  if(p.y<.5){float e=(a-.8)*.22,w=smoothstep(.8,1.08,a);s=max(s,max(ln(abs(p.y-.2-e),.05*w),max(ln(abs(p.y+.03-e),.055*w),ln(abs(p.y+.52-e),.05*w))));}return s*.94;`;
-function makeCat({mouths=[0,1],big=1,step}={}){const H=new T.Group();H.rotation.order='YXZ';const M={fur:clay(0,{bump:.2}),skin:clay(0,{vertexColors:true,bump:.2,gloss:.8,coat:TABBY}),eye:clay(2,{bump:0,gloss:3.4}),iris:clay(2,{bump:.2}),line:clay(2,{bump:.2}),nose:clay(2,{bump:.2,gloss:1.8}),bean:clay(2,{bump:.3}),wh:clay(2,{bump:.2}),pink:clay(2,{color:'#ff9aac',bump:.3,gloss:1.8}),white:clay(2,{color:'#ffffff',bump:0})};
+// 코숏 무늬 모음. head 얼굴, body 몸. 둘째 줄은 두 번째 색(patch)
+const TORT=['return smoothstep(.43,.49,vn(p*2.3+4.));','return smoothstep(.66,.71,vn(p*2.9+11.))*.85;'],COATS={
+ tabby:{head:[TABBY],body:['return .9*smoothstep(.25,.45,sin(p.x*7.+vn(p*2.)*1.2))*smoothstep(-.3,-.05,p.y);']},
+ tabby2:{head:[TABBY.replace('return s*.94;','s=max(s,ln(abs(p.y-.42-(a-.8)*.3),.045*smoothstep(.85,1.05,a)));return s*.94*max(smoothstep(.62,.5,a),smoothstep(.3,.42,vn(p*4.3+2.)));')],body:['float s=smoothstep(.1,.35,sin(p.x*6.2+p.y*1.4+vn(p*2.4)*2.4));return .9*s*smoothstep(.3,.42,vn(p*4.+5.))*smoothstep(-.32,-.08,p.y);']},
+ cow:{head:['return max(pt(p,vec3(-.7,.55,-.1),vec3(.74,.84,1.05)),pt(p,vec3(.92,.45,-.35),vec3(.62,.85,.98)));'],body:['return smoothstep(.52,.57,vn(p*1.45+2.3));']},
+ calico:{head:['return pt(p,vec3(-.74,.6,-.1),vec3(.68,.72,1.));','return pt(p,vec3(.78,.62,-.12),vec3(.6,.66,.98));'],body:['return smoothstep(.54,.59,vn(p*1.5+1.7));','return smoothstep(.58,.63,vn(p*1.5+17.4));']},
+ tortie:{head:TORT.map(q=>q.replace('return ','return FACE*')),body:TORT}};
+// 무늬가 있는 털 재질. part는 head 또는 body
+function furOf(c,part='body',o={}){const k=COATS[c.coat||(c.stripe?'tabby':'')],F=hex(c.fur),r=h=>{const q=hex(h);return[q.r/F.r,q.g/F.g,q.b/F.b]},m=clay(0,{vertexColors:true,bump:.2,gloss:.8,coat:k&&k[part][0],coat2:k&&k[part][1],...o});if(c.stripe)m.userData.coat.value.set(...r(c.stripe));if(c.patch)m.userData.coat2.value.set(...r(c.patch));return m}
+function makeCat({mouths=[0,1],big=1,step}={}){const H=new T.Group();H.rotation.order='YXZ';const M={fur:clay(0,{bump:.2}),skin:clay(0,{vertexColors:true,bump:.2,gloss:.8}),eye:clay(2,{bump:0,gloss:3.4}),iris:clay(2,{bump:.2}),line:clay(2,{bump:.2}),nose:clay(2,{bump:.2,gloss:1.8}),bean:clay(2,{bump:.3}),wh:clay(2,{bump:.2}),pink:clay(2,{color:'#ff9aac',bump:.3,gloss:1.8}),white:clay(2,{color:'#ffffff',bump:0})};
  const set=mouths.map(o=>{const h=headGeo(o,big,step),g=h.g.clone();g.userData={ao:h.g.userData.ao};const m=add(H,g,M.skin);m.visible=!o;return{o,g,m,P:h.P}}),D=field(headGeo(0,big,step).P),Z=(x,y)=>{let z=2;for(let i=0;i<40;i++){const d=D(x,y,z);if(d<.002)break;z-=d*.8}return z},put=(x,y,z=0)=>{const o=new T.Group();o.position.set(x,y,Z(x,y)+z);const e=.03,a=(Z(x+e,y)-Z(x-e,y))/2/e,b=(Z(x,y+e)-Z(x,y-e))/2/e;o.rotation.set(Math.atan(b)*.7,-Math.atan(a)*.8,0);H.add(o);return o};
  // 작고 단순한 눈
  const eyes=[-1,1].map(s=>{const o=put(s*.5,-.07),e=new T.Group();o.add(e);const ir=add(e,blob(.135,.15,.07,28,22),M.iris,0,0,-.004,false),pu=add(e,blob(.105,.122,.085,30,24),M.eye,0,0,.004,false),hl=add(e,blob(.032,.034,.014,12,10),M.white,-.034,.048,.079,false),sh=add(o,stick([[-.14,-.035,0],[-.08,.04,.022],[0,.066,.028],[.08,.04,.022],[.14,-.035,0]],.026),M.eye,0,0,.012,false),br=add(o,blob(.1,.028,.03,16,10),M.line,0,.27,.0,false);br.rotation.z=s*.42;return{e,ir,pu,hl,sh,br,s}});
@@ -118,7 +132,7 @@ function makeCat({mouths=[0,1],big=1,step}={}){const H=new T.Group();H.rotation.
  for(const s of[-1,1])for(const k of[0,1]){const y=-.24-k*.13,z=Z(s*.7,y),g=stick([[s*.7,y,z-.02],[s*.8,y+.02-k*.04,z+.03],[s*.94,y+.03-k*.08,z-.02],[s*1.08,y+.03-k*.13,z-.12]],.026,.35);add(H,g,M.wh,0,0,0,false)}
  let cur=0;return{g:H,M,eyes,nose,tongue,set,Z,mouthZ:Z(0,-.45),get mouthO(){return set[cur].o},
   dress(c){const F=hex(c.fur),t=hex(c.tip),bl=hex('#ff8596'),map={tip:c.tip,ear:mix(hex(c.bean),hex('#ffd9d6'),.45).getStyle(),mouth:'#c2586e'};M.fur.color.set(c.fur);M.eye.color.set(c.dark?'#2a2433':'#33231f');M.nose.color.set(c.nose);M.bean.color.set(c.bean);M.line.color.set(c.dark?'#d9c8dd':'#7a5546');M.wh.color.copy(mix(hex(c.dark?'#d9c8dd':'#9a6f58'),hex('#fffaf2'),c.dark?.2:.25));eyes.forEach(e=>{e.ir.visible=!!c.dark;e.pu.scale.setScalar(c.dark?.86:1);e.pu.position.z=c.dark?.014:.004});M.iris.color.set(c.eye);if(c.dark)eyes.forEach(e=>e.sh.material=M.line);
-   const st=c.stripe&&hex(c.stripe);M.skin.userData.coat.value.set(...(st?[st.r/F.r,st.g/F.g,st.b/F.b]:[1,1,1]));const f=(x,y,z)=>{const F1=F;if(z<.1)return F1;if(c.tux){const w=Math.max(ss(.07,-.07,Math.hypot(x/1.15,(y+.52)/.95)-.42),ss(.05,-.04,Math.abs(x)-.15*ss(.5,-.1,y))*ss(.52,.4,y)*ss(-.6,-.3,y));return mix(mix(F,t,w),bl,.4*ss(1.25,.1,Math.hypot((Math.abs(x)-.76)/.2,(y+.27)/.12)))}let q=mix(F1,t,.95*ss(1.5,.3,Math.hypot(x/.5,(y+.42)/.32)));return mix(q,bl,.72*ss(1.3,.1,Math.hypot((Math.abs(x)-.74)/.22,(y+.29)/.15)))};set.forEach(q=>{q.g.userData.P=q.P.map(p=>p.col?{...p,col:map[p.col]}:p);tint(q.g,f)})},
+   M.skin=furOf(c,'head');set.forEach(q=>q.m.material=M.skin);const f=(x,y,z)=>{const F1=F;if(z<.1)return F1;if(c.tux){const w=Math.max(ss(.07,-.07,Math.hypot(x/1.15,(y+.52)/.95)-.42),ss(.05,-.04,Math.abs(x)-.15*ss(.5,-.1,y))*ss(.52,.4,y)*ss(-.6,-.3,y));return mix(mix(F,t,w),bl,(c.dark?.4:.62)*ss(1.25,.1,Math.hypot((Math.abs(x)-.76)/.2,(y+.27)/.12)))}let q=mix(F1,t,.95*ss(1.5,.3,Math.hypot(x/.5,(y+.42)/.32)));return mix(q,bl,.72*ss(1.3,.1,Math.hypot((Math.abs(x)-.74)/.22,(y+.29)/.15)))};set.forEach(q=>{q.g.userData.P=q.P.map(p=>p.col?{...p,col:map[p.col]}:p);tint(q.g,f)})},
   face(o){const a=o.anger||0,q=o.sq||0,m=Math.min(1,o.mouth||0);let n=0;set.forEach((v,i)=>{if(Math.abs(v.o-m)<Math.abs(set[n].o-m))n=i});if(n!==cur){set[cur].m.visible=false;set[n].m.visible=true;cur=n}const op=set[cur].o;
    eyes.forEach(e=>{e.e.visible=!o.shut;e.sh.visible=!!o.shut;e.br.visible=a>.45&&!o.shut&&!o.wide;e.e.position.set((o.lx||0)*.016,(o.ly||0)*.014,0);e.pu.position.x=(o.lx||0)*.018;e.pu.position.y=(o.ly||0)*.016;e.e.scale.setScalar(o.wide?1.24:1)});
    tongue.visible=op>.2;tongue.position.set(0,-.47-.15*op*big,1.0);tongue.rotation.x=.25;lick.visible=o.lick!=null&&o.lick!==false&&!op;if(lick.visible){const l=o.lick===true?1:o.lick;lick.scale.y=.45+.75*l;lick.position.y=-.43-.05*l}H.scale.set(1+q,1-q,1+q)}}}
@@ -199,5 +213,5 @@ function open(c){C=c;load(c.id);quality=clamp((save.q|0)-1,0,3);
  if(c.direct){for(const i of['back','list']){label(i,'cat','다른 게임 하기');$(i).classList.add('hub');$(i).onclick=()=>location.href='../../index.html'}begin(0)}else home(0);new ResizeObserver(()=>{fit();if(!G)go(cur,false)}).observe($('app'));light();R3.shadowMap.needsUpdate=true;R3.render(scene,cam);loaded();requestAnimationFrame(loop)}
 const LIGHT={day:{amb:['#ffffff','#ead9d6',.68],sun:['#fff6de',.5],lamp:['#cfe8ff',.16],rim:['#fffbe2','#d7efff']},sunset:{amb:['#fff1e2','#f0c8bd',.7],sun:['#ffeccb',.52],lamp:['#ff9f9f',.18],rim:['#fff0ae','#ffc0c4']},pink:{amb:['#fff5f2','#efc6ce',.68],sun:['#fff4e6',.5],lamp:['#ffb3c8',.22],rim:['#fff8dc','#ffc8e2']},night:{amb:['#e9e6ff','#bfa2c6',.68],sun:['#c9d3ff',.5],lamp:['#ffb86a',.42],rim:['#bcd0ff','#ffc493']}};
 const ROOM={day:{wall:['#f3ead8','#e6d6bf'],win:'#fffef0',sky:'#ffffff',floor:'#e0bd98',soft:'#f4ead6',post:'#cfae8a'},sunset:{wall:['#f8d0a4','#e9a68a'],win:'#ffeab0',sky:'#ffc978',floor:'#d99f78',soft:'#fbe3c8',post:'#c58e68',lamp:'#ffd27a'},pink:{wall:['#f7dcda','#e2b0bd'],win:'#fff6e6',sky:'#fff0e0',floor:'#dfb3a4',soft:'#fdeeea',post:'#cf9d98'},night:{wall:['#5b5486','#3a355f'],win:'#b9c6ff',sky:'#8fa0ea',floor:'#5d5078',soft:'#8d83b0',post:'#6d5f8c',lamp:'#ffcf86',night:1}};
-const K={T,$,TAU,rnd,clamp,ss,ease,calm,hex,mix,CATS,LIGHT,ROOM,noise,tone,pluck,sfx,buzz,blob,puffy,paint,curve,stick,clay,E,L,melt,tint,lit,add,heartGeo,tube,Tri,maps,makeCat,makeHand,makeChuru,spot,onPlane,pop,say,cheer,tire,end,PT,start,boot,loaded,fitRatio,
+const K={T,$,TAU,rnd,clamp,ss,ease,calm,hex,mix,CATS,LIGHT,ROOM,noise,tone,pluck,sfx,buzz,blob,puffy,paint,curve,stick,clay,E,L,melt,tint,lit,add,heartGeo,tube,Tri,furOf,COATS,maps,makeCat,makeHand,makeChuru,spot,onPlane,pop,say,cheer,tire,end,PT,start,boot,loaded,fitRatio,
  test:{begin,frame,home,G:()=>G,quiet:()=>snd=false,draw:()=>{R3.shadowMap.needsUpdate=true;light();R3.render(scene,cam)}}};return K})();

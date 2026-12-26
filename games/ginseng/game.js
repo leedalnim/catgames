@@ -12,7 +12,7 @@ Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:
  goal:()=>S?`홍삼 ${Math.min(S.done+1,STICKS)} / ${STICKS}`:'',
  view(w,h){const t=Math.tan(12*Math.PI/180),top=100,bt=50,ef=Math.max(200,h-top-bt),d=Math.max(5.7/2/t*h/ef,3.75/2/t/Kit.cam.aspect),vh=2*d*t,cy=-.18+(top-bt)/2*vh/h;Kit.cam.position.set(0,cy+d*.16,d+.4);Kit.cam.lookAt(0,cy,.4)},
  // 어깨너머 구도: 왼쪽 방석에서 자는 유자와 오른쪽 아래 스틱은 또렷하게, 오른쪽 앞의 사람은 흐릿하게
- build(sc){const M=(c,k=2,o={})=>clay(k,{color:c,bump:.35,...o}),fur=()=>clay(0,{vertexColors:true,bump:.2}),F=hex(CAT.fur),W=hex(CAT.tip);
+ build(sc){const M=(c,k=2,o={})=>clay(k,{color:c,bump:.35,...o}),fur=()=>Kit.furOf(CAT),F=hex(CAT.fur),W=hex(CAT.tip);
   // 몸을 말고 자는 유자: 등, 엉덩이, 앞발이 한 덩어리
   body=new T.Group();body.position.set(CX,CY,-.6);body.scale.setScalar(.66);sc.add(body);
   chest=add(body,melt([E([.1,.1,-.1],[1.4,.82,.95]),E([.85,.16,-.05],[.85,.78,.92],{k:.4}),E([-.6,-.05,.15],[.75,.62,.8],{k:.4}),E([1.05,-.42,.72],[.5,.24,.36],{k:.18}),L([-.75,-.42,.75],[-.35,-.47,1.18],.21,.2,{k:.16}),L([.02,-.42,.8],[.12,-.47,1.18],.21,.2,{k:.16})],{step:.085,paint:(x,y,z)=>mix(F,W,Math.max(ss(1.02,1.16,z)*ss(.5,.3,x),ss(.86,1,z)*ss(.6,.8,x)))}),fur());
