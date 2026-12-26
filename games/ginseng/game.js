@@ -11,7 +11,7 @@ Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:
  stages:[{name:'유자',cat:CAT,room:Kit.ROOM.pink,light:Kit.LIGHT.pink}],center:[0,1.6,1],music:{bpm:72,key:262},reach:5,
  goal:()=>S?`홍삼 ${Math.min(S.done+1,STICKS)} / ${STICKS}`:'',
  view(w,h){const t=Math.tan(12*Math.PI/180),top=100,bt=50,ef=Math.max(200,h-top-bt),d=Math.max(5.7/2/t*h/ef,3.75/2/t/Kit.cam.aspect),vh=2*d*t,cy=-.18+(top-bt)/2*vh/h;Kit.cam.position.set(0,cy+d*.16,d+.4);Kit.cam.lookAt(0,cy,.4)},
- // 어깨너머 구도: 왼쪽 방석에서 자는 유자와 오른쪽 아래 스틱은 또렷하게, 오른쪽 앞의 사람은 흐릿하게
+ // 왼쪽 방석에서 자는 유자와 오른쪽 아래 스틱은 또렷하게, 오른쪽 앞에서 이쪽을 보고 먹는 사람은 흐릿하게
  build(sc){const M=(c,k=2,o={})=>clay(k,{color:c,bump:.35,...o}),fur=()=>Kit.furOf(CAT),F=hex(CAT.fur),W=hex(CAT.tip);
   // 몸을 말고 자는 유자: 등, 엉덩이, 앞발이 한 덩어리
   body=new T.Group();body.position.set(CX,CY,-.6);body.scale.setScalar(.66);sc.add(body);
@@ -38,9 +38,9 @@ Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:
   jelly=add(stick,melt([E([0,0,0],[.155,.15,.13]),E([.015,.13,0],[.125,.12,.11],{k:.06}),E([.05,.25,0],[.075,.075,.07],{k:.05})],{step:.03}),M('#8e3322',2,{gloss:4,bump:.1}),0,LEN-.05,0);
   // 손: 뒤에서 받친 손과 앞에서 밀어 올리는 엄지, 뜯을 때만 나오는 오른손
   const sk=hex('#ffdccb'),tp=hex('#ffbfb2'),hm=clay(2,{vertexColors:true,bump:.25});
-  grip=new T.Group();stick.add(grip);add(grip,melt([E([-.12,-.1,-.3],[.5,.46,.27]),...[0,1,2].map(i=>L([.2,.12-i*.23,-.22],[.36,.1-i*.23,.13],.135,.125,{k:.08})),L([-.1,-.4,-.3],[-.24,-1.2,-.3],.32,.3,{k:.25}),L([-.24,-1.2,-.3],[-.55,-3.6,-.3],.46,.62,{k:.03,col:'#a9d3ee'}),L([-.23,-1.08,-.3],[-.25,-1.24,-.3],.45,.45,{k:.04,col:'#fff4e6'})],{step:.065,shade:.5,paint:(x,y,z)=>mix(sk,tp,.5*ss(0,.15,z))}),hm);
+  grip=new T.Group();stick.add(grip);add(grip,melt([E([-.12,-.1,-.3],[.5,.46,.27]),...[0,1,2].map(i=>L([.2,.12-i*.23,-.22],[.36,.1-i*.23,.13],.135,.125,{k:.08})),L([-.1,-.4,-.3],[-.24,-1.2,-.3],.32,.3,{k:.25}),L([-.24,-1.2,-.3],[-.2,-1.95,-.6],.44,.52,{k:.03,col:'#a9d3ee'}),L([-.2,-1.95,-.6],[.15,-2.1,-1.9],.52,.55,{k:.1,col:'#a9d3ee'}),L([-.23,-1.08,-.3],[-.25,-1.24,-.3],.45,.45,{k:.04,col:'#fff4e6'})],{step:.065,shade:.5,paint:(x,y,z)=>mix(sk,tp,.5*ss(0,.15,z))}),hm);
   thumb=add(stick,melt([L([-.5,-.42,.02],[-.22,-.1,.3],.17,.155,{k:.1}),L([-.22,-.1,.3],[.02,.08,.33],.155,.15,{k:.1})],{step:.045,shade:.5,paint:(x,y)=>mix(sk,tp,.6*ss(-.12,.06,x))}),hm);add(thumb,blob(.085,.1,.03,18,14),M('#ffc9bd',2,{gloss:2.4,bump:.1}),-.0,.1,.462,false).rotation.z=-.5;
-  pinch=Kit.makeHand(clay(2,{color:'#a9d3ee',bump:.4}));{const m=clay(2,{color:'#a9d3ee',bump:.4});add(pinch,blob(.44,3.2,.34,28,24),m,.1,3.9,-.05)}pinch.scale.setScalar(.82);pinch.rotation.set(.15,-.25,-1.25);stick.add(pinch);
+  pinch=Kit.makeHand(clay(2,{color:'#a9d3ee',bump:.4}));{const m=clay(2,{color:'#a9d3ee',bump:.4});pinch.remove(pinch.children[1]);add(pinch,melt([L([0,.72,-.03],[.3,1.12,-.3],.33,.4),L([.3,1.12,-.3],[.45,.6,-1.9],.4,.44,{k:.14})],{step:.06}),m)}pinch.scale.setScalar(.82);pinch.rotation.set(.15,-.25,-1.25);stick.add(pinch);
   me=person();sc.add(me);
   // 바스락 소리 물결: 민트는 괜찮은 크기, 분홍은 너무 큰 소리
   waves=new T.Group();sc.add(waves);waves.m=M('#7fd6b0',2,{gloss:1.6,bump:.1});waves.a=[];for(const s of[-1,1])for(let i=0;i<3;i++){const r=.5+i*.24,m=add(waves,Kit.stick(Array.from({length:9},(_,k)=>{const a=(k/8-.5)*1.15;return[s*Math.cos(a)*r,Math.sin(a)*r,0]}),.042),waves.m,0,0,0,false);waves.a.push({m,i,s})}
@@ -51,18 +51,18 @@ Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:
  result(g,w){return{title:w?(S.caught?'홍삼 다 먹었다!':'완전 범죄 성공!'):'유자가 깼다냥!',nums:[['먹은 홍삼',S.done],['조용히',S.clean],['들킴',S.caught]],line:w?'유자는 아직도 꿈나라예요.':'츄르인 줄 알았는데 홍삼이라 삐졌어요.'}}
 });
 // 홍삼 먹는 사람. 앞쪽 가까이 있어 초점이 나간 듯 흐릿합니다. 표정별로 한 번씩만 그려 줄였다 늘려 흐리고, 게임 중에는 그림만 바꿔 끼웁니다
-function person(){const N=640,cv=document.createElement('canvas'),R3=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}),sc=new T.Scene(),cm=new T.OrthographicCamera(-2.7,2.7,2.4,-3,.1,20),g=new T.Group(),L0=Kit.LIGHT.pink;cm.position.z=8;cm.updateMatrixWorld();sc.add(new T.HemisphereLight(0xffffff,0xffffff,1),g);R3.setSize(N,N,false);
+function person(){const N=830,cv=document.createElement('canvas'),R3=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}),sc=new T.Scene(),cm=new T.OrthographicCamera(-3.5,3.5,2.4,-4.6,.1,20),g=new T.Group(),L0=Kit.LIGHT.pink;cm.position.z=8;cm.updateMatrixWorld();sc.add(new T.HemisphereLight(0xffffff,0xffffff,1),g);R3.setSize(N,N,false);
  const sk=hex('#ffdccb'),ck=hex('#ff9d95'),hair='#8a5a48',mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
- // 얼굴은 +z를 보고 만든 뒤 유자 쪽으로 돌립니다
+ // 얼굴은 앞을 봅니다. 등 뒤의 유자 쪽으로 살짝만 기울입니다
  const head=q=>melt([E([0,.35,0],[.86,.92,.86]),E([0,.1,.35],[.62,.55,.5],{k:.3}),...[-1,1].map(s=>E([s*.36,.02,.55],[.26+q*.09,.22+q*.08,.24+q*.06],{k:.16})),E([0,.2,.86],[.1,.085,.1],{k:.08}),E([0,.62,-.22],[1.02,.96,.98],{k:.03,col:hair}),E([0,1.0,.32],[.78,.42,.62],{k:.12,col:hair}),E([-.82,.25,-.05],[.27,.62,.42],{k:.12,col:hair}),E([.82,.25,-.05],[.27,.62,.42],{k:.12,col:hair}),E([0,1.72,-.42],[.4,.38,.4],{k:.05,col:hair}),L([0,-.5,-.1],[0,-.9,-.15],.34,.42,{k:.15})],{step:.075,shade:.7,paint:(x,y,z)=>mix(sk,ck,z>.3?.55*ss(1.2,.2,Math.hypot((Math.abs(x)-.42)/.2,(y-.08)/.14)):0)});
  const shots=[0,1,2].map(k=>{while(g.children.length)g.remove(g.children[0]);const h=new T.Group();g.add(h);add(h,head(k===1?1:0),clay(2,{vertexColors:true,bump:.15}));
   for(const s of[-1,1]){if(k===2)add(h,blob(.085,.11,.05,16,12),clay(2,{color:'#4a2f2a',bump:0}),s*.33,.4,.83);else add(h,Kit.stick([[-.1,-.02,0],[0,.045,.02],[.1,-.02,0]],.026),clay(2,{color:'#4a2f2a',bump:0}),s*.33,.38,.86)}
-  add(h,blob(k===2?.1:.05,k===2?.09:.045,.04,14,10),clay(2,{color:'#c2586e',bump:0}),0,-.13,.84);h.rotation.set(.12,-1.24,.05);h.position.set(-.12,.02,0);
-  add(g,melt([E([.6,-1.75,-.2],[1.15,.95,.7]),E([.7,-3.1,-.2],[1.25,1.6,.8],{k:.5}),E([.1,-1.0,-.2],[.5,.24,.42],{k:.12,col:'#fff4e6'})],{step:.1,paint:()=>hex('#a9d3ee')}),clay(2,{vertexColors:true,bump:.4}));
+  add(h,blob(k===2?.1:.05,k===2?.09:.045,.04,14,10),clay(2,{color:'#c2586e',bump:0}),0,-.13,.84);h.rotation.set(.1,-.3,.05);h.position.set(-.02,.02,0);
+  add(g,melt([E([.05,-1.85,-.3],[1.42,.9,.7]),E([.1,-3.1,-.3],[1.55,1.6,.8],{k:.5}),E([.1,-4.6,-.3],[1.9,1.5,.9],{k:.6}),E([0,-1.0,-.12],[.5,.22,.42],{k:.12,col:'#fff4e6'})],{step:.1,paint:()=>hex('#a9d3ee')}),clay(2,{vertexColors:true,bump:.4}));
   Kit.lit(cm,{sky:hex(L0.amb[0]),gnd:hex(L0.amb[1]),amb:.7,sun:hex(L0.sun[0]),sunK:.5,lamp:hex(L0.lamp[0]),lampK:.2,rl:hex(L0.rim[0]),rr:hex(L0.rim[1]),sunP:new T.Vector3(-5,6.5,6),lampP:new T.Vector3(6,1.5,3)});R3.render(sc,cm);
-  let a=cv;for(const w of[320,160,80,56]){const[c,x]=mk(w);x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,w);a=c}for(const w of[112,224,448]){const[c,x]=mk(w);x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,w);a=c}const t=new T.CanvasTexture(a);t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t});
+  let a=cv;for(const w of[415,208,130]){const[c,x]=mk(w);x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,w);a=c}for(const w of[260,520]){const[c,x]=mk(w);x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,w);a=c}const t=new T.CanvasTexture(a);t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t});
  R3.dispose();R3.forceContextLoss&&R3.forceContextLoss();
- const m=new T.Mesh(new T.PlaneGeometry(5.09,5.09).translate(0,-.283,0),new T.MeshBasicMaterial({map:shots[0],transparent:true,depthWrite:false}));m.renderOrder=1;m.shots=shots;m.position.set(...ME);return m}
+ const m=new T.Mesh(new T.PlaneGeometry(6.6,6.6).translate(0,-1.037,0),new T.MeshBasicMaterial({map:shots[0],transparent:true,depthWrite:false}));m.renderOrder=1;m.shots=shots;m.position.set(...ME);return m}
 function to(st,t){S.st=st;S.t=t;S.age=0}
 // 유자의 잠: 새근새근(nap, 사이사이 코 골기) → 뒤척(warn) → 빤히(look) → 다시 잠. 들키면 킁킁(sniff)
 function nap(dt,g){
@@ -99,7 +99,7 @@ function pose(dt){const t=S.n,g=S.g,lost=g&&g.over===2,won=g&&g.over===1,st=lost
  const bs=S.st==='nap'&&!lost?.04+.2*S.snore+.05*br:0;e('bs',bs,S.st==='nap'?7:40);bubble.visible=S.bs>.03;bubble.scale.setScalar(Math.max(.001,S.bs));bubble.position.set(.1+S.bs*.75,-.2+S.bs*.35,1.08+S.bs*.5);
  if(S.pst==='nap'&&S.st==='warn')Kit.sfx.pop();S.pst=S.st;body.position.y=CY+(lost&&!calm?Math.abs(Math.sin(t*8))*.12:0);body.tail.rotation.y=calm?0:Math.sin(t*(look?5:1.1))*(look?.05:.02);
  // 스틱: 들어오기, 숨기기, 입으로 가져가기
- const eat=S.phase==='eat'?ss(.1,.6,S.pt):0,inn=S.phase==='in'?1-ss(0,.45,S.pt):0,hide=e('hide',st==='sniff'||lost||S.phase==='end'?1:0,10),shiver=st==='look'&&!calm?Math.sin(t*44)*.012:0;const mo=e('mo',S.phase==='push'||S.phase==='eat'&&S.pt<.55?1:0,8),down=S.phase==='eat'?ss(.55,.95,S.pt):0;stick.position.set(HOME[0]+shiver+hide*.3-mo*.1,HOME[1]-inn*2.6-hide*2.6-down*2.6+mo*.6,HOME[2]);stick.rotation.set(-.08,-.1,.13-mo*.05+(S.phase==='push'&&!calm?Math.sin(S.push*40)*.012:0));
+ const eat=S.phase==='eat'?ss(.1,.6,S.pt):0,inn=S.phase==='in'?1-ss(0,.45,S.pt):0,hide=e('hide',st==='sniff'||lost||S.phase==='end'?1:0,10),shiver=st==='look'&&!calm?Math.sin(t*44)*.012:0;const mo=e('mo',S.phase==='push'||S.phase==='eat'&&S.pt<.55?1:0,8),down=S.phase==='eat'?ss(.55,.95,S.pt):0;stick.position.set(HOME[0]+shiver+hide*.3+mo*.2,HOME[1]-inn*2.6-hide*2.6-down*2.6+mo*.6,HOME[2]);stick.rotation.set(-.08,-.1,.13-mo*.1+(S.phase==='push'&&!calm?Math.sin(S.push*40)*.012:0));
  // 사람: 오물오물 먹다가 유자가 깨면 눈이 동그래져 굳습니다
  {const k=look?2:S.phase==='eat'||S.phase==='push'&&(S.push*4)%1<.35&&S.push>.2?1:0;if(me.k!==k){me.k=k;me.material.map=me.shots[k]}const nib=(S.phase==='push'&&S.v>30||S.phase==='eat')&&!calm&&!look?Math.sin(t*14)*.018:0;me.position.set(ME[0]+hide*.12+shiver,ME[1]+nib+(calm||look?0:Math.sin(t*1.6)*.02)-(S.phase==='tear'?.06:0),ME[2]);me.rotation.z=e('mz',S.phase==='push'?.05:look?-.05:0,6)}
  const q=S.phase==='in'?0:S.push,n=Math.round(q*4);stick.forms.forEach((m,i)=>m.visible=i===n);stick.root.position.z=[.165,.15,.12,.1,.1][n];stick.root.scale.z=n>1?.6:1;

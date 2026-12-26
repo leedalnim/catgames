@@ -4,10 +4,11 @@ const calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- 탱자 설정: 난이도와 색은 여기서 바꾸면 됩니다 ----------
  menu: 미니게임 순서. tap 톡톡과 peek 눈치게임이 나올 때마다 새 발을 내밉니다(네 번이면 네 발). 뒤로 갈수록 어려운 박자를 씁니다
  naps: 눈치게임 앞 판과 뒤 판(doze 조는 박자, warn 낌새 박자, look 쳐다보는 박자, fake 낌새만 보이고 다시 잘 확률, cuts 발톱 하나에 필요한 싹둑, grace 쳐다봐도 봐주는 시간(초))
+ 박자가 어려우면 bpm을 낮추고 PERFECT, GOOD(판정 여유, 초)를 늘립니다. 박자 모양은 PAT에서 앞쪽일수록 쉽습니다
  bpm 노래 빠르기, appr 동그라미가 겹치기까지 시간(초), irk 놓쳤을 때 줄어드는 인내심, drain 가만히 있어도 1초마다 줄어드는 인내심, key 노래 음높이, churu 츄르 효과(초), treats 츄르 개수 */
 const cat={id:'taeng',name:'탱자',menu:['tap','slide','peek','pet','tap','hold','peek'],
   naps:[{doze:[3.5,6],warn:1.1,look:2.3,fake:.3,cuts:6,grace:.3},{doze:[2.6,4.8],warn:.85,look:2.4,fake:.4,cuts:6,grace:.24}],
-  bpm:112,appr:1.05,irk:11,drain:.62,key:294,churu:5,treats:2,sway:.16,
+  bpm:96,appr:1.25,irk:8,drain:.5,key:294,churu:5,treats:2,sway:.16,
   ...Kit.CATS.taeng,towel:'#9dc3e6',trim:'#fff1dd',
   room:{wall:['#f6c79b','#e89f84'],win:'#ffe9a6',cur:'#ffd9ae',bed:'#f8dcc4',pil:'#f2a98d',lamp:'#ffd27a',sky:'#ffc978'},sun:['#fff0d6',.62],lamp:['#ff9f9f',.2],amb:['#fff3e6','#eab9a8',.66],rimL:'#fff0ae',rimR:'#ffc0c4'};
 const GAMES={peek:['눈치게임!','졸 때 젤리를 꾹, 쳐다보면 손 떼기'],tap:['톡톡!','동그라미가 겹칠 때 젤리를 톡'],slide:['쓱쓱!','손가락으로 발톱 줄을 따라가요'],pet:['쓰담쓰담!','손을 따라 좌우로 문질러요'],hold:['꾹꾹!','큰 젤리를 꾹 누르고 있어요']};
@@ -97,7 +98,7 @@ function view(w,h,r){R3.setPixelRatio(r);R3.setSize(w,h,false);cam.aspect=w/h;co
 function aim(zoom,dy){cam.zoom=zoom;const y=CAM.cy+dy;cam.position.set(0,y+.9,CAM.d+.6);cam.lookAt(0,y,.3);cam.updateProjectionMatrix();cam.updateMatrixWorld()}
 
 /* ---------- 소리 ---------- */
-let AC;const audio=()=>{if(!save.snd)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}catch(e){return null}};
+let AC=null;const audio=()=>save.snd?AC=Kit.wake():null;
 function noise(d,f,v,q=1,delay=0){const a=audio();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),l=a.createBiquadFilter(),g=a.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(a.destination);s.start(a.currentTime+delay)}
 function tone(fs,d,v,type='sine',delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;fs.forEach((f,i)=>i?o.frequency.linearRampToValueAtTime(f,t+d*i/(fs.length-1)):o.frequency.setValueAtTime(f,t));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.2);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
 const sfx={snip(){noise(.05,3200,.9,2);noise(.07,5200,.7,3,.055);tone([1900,1300],.05,.12,'square',.05)},good(){tone([880,880],.12,.12);tone([1320,1320],.2,.12,'sine',.09)},
@@ -106,11 +107,11 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ---------- 게임: 미니게임이 음악을 따라 이어집니다 ---------- */
 let G=null,V=null;const PT={down:false,x:0,y:0,ax:0,id:null};
-const HEAD=4,LANE=['#ff7f9c','#ffb13d','#45c99b','#8b9dff'],PERFECT=.075,GOOD=.15,NEAR=.3,INTRO=2,SEC=4;
+const HEAD=4,LANE=['#ff7f9c','#ffb13d','#45c99b','#8b9dff'],PERFECT=.1,GOOD=.21,NEAR=.36,INTRO=2,SEC=4;
 const PAT=[[[0,2],[0,1,2],[0,2,3],[0,1,2,3]],[[0,1,2],[0,1,2,3],[0,1,1.5,2],[0,2,2.5,3]],[[0,1,2,3],[0,1,1.5,2,3],[0,.5,1,2,3],[0,1,2,2.5,3]],[[0,1,1.5,2,3],[0,.5,1.5,2,3],[0,1,2,2.5,3,3.5],[0,.5,1,2,2.5,3]]];
 const CHORD=[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],hz=n=>cat.key*Math.pow(2,n/12);
 function makeSong(){let r=1+Math.floor(Math.random()*1e6);const rd=()=>(r=(r*16807+11)%2147483647)/2147483647,N=[],secs=[];let lane=1,dir=1,bar=INTRO,pw=-1;
- for(const type of cat.menu){if(type==='tap'||type==='peek')pw++;const s={type,bar,pw:Math.max(0,pw)},hard=pw>1,P=PAT[hard?3:1];secs.push(s);
+ for(const type of cat.menu){if(type==='tap'||type==='peek')pw++;const s={type,bar,pw:Math.max(0,pw)},hard=pw>1,P=PAT[hard?1:0];secs.push(s);
   for(let b=0;b<SEC;b++){const B=(bar+b)*4,ch=CHORD[b%4],put=(x,o)=>N.push({b:B+x,s:0,sec:s,type,...o});
    if(type==='tap')P[Math.min(3,Math.floor(rd()*(b<1?2:4)))].forEach((x,i)=>{const st=rd()<.6?1:2;lane=(lane+(rd()<.5?st:4-st))%4;put(x,{l:lane,n:ch[[0,1,2,1][(i+b)%4]]+12+(i%3===2?12:0)})});
    if(type==='slide'){for(const[x,d]of[[0,1.5],[2,1.5]]){put(x,{dur:d,dir,n:ch[0]+12,ok:0,tot:0});dir=-dir}}
@@ -152,7 +153,7 @@ function passed(n){if(n.type!=='tap')return;const k=G.claws[n.l];if(--k.left<=0&
 const sing=(n,v=.22)=>{pluck(hz(n.n),0,v,.5);pluck(hz(n.n+12),0,v*.3,.3)};
 const when=n=>n.b*V.beat-V.song;
 function tap(l){V.last=l;V.sv=2.2;const n=V.notes.find(q=>!q.s&&q.type==='tap'&&q.l===l&&Math.abs(when(q))<NEAR);
- if(!n){sfx.pop();if(V.notes.some(q=>!q.s&&q.type==='tap'&&Math.abs(when(q))<V.appr)){G.combo=0;irk(2)}return}
+ if(!n){sfx.pop();if(V.notes.some(q=>!q.s&&q.type==='tap'&&Math.abs(when(q))<V.appr)){G.combo=0;irk(1)}return}
  const d=Math.abs(when(n));if(d>GOOD){miss(n,when(n)>0?'빨라요':'늦어요');passed(n);return}
  const p=d<=PERFECT;sing(n);sfx.snip();V.sv=-3;V.snip=.13;cheer(p?.6:0);const k=G.claws[l],[x,y]=TOES[l],was=k.remain;k.hit++;k.remain=k.L-(k.L-k.safe)*k.hit/k.all;V.cx=x;V.cy=y+TOP+k.remain/CS;shapeClaw(l);
  const m=new T.Mesh(clawGeo(.15,.34,.26),P.M.claw);m.scale.setScalar(clamp((was-k.remain)/20,.35,.8));m.position.set(x,V.cy,1.5);P.bits.add(m);V.bits.push({m,vx:rnd(-.9,.9),vy:rnd(1.3,2.2),r:rnd(-9,9)});hit(n,p);passed(n)}
@@ -167,7 +168,7 @@ function ballAt(n){const q=clamp(-when(n)/(n.dur*V.beat),0,1);return V.path.getP
 function touching(n){if(PT.key)return true;if(!PT.down&&!(PT.hov&&n.type==='slide'))return false;const u=unit();if(n.type==='hold'){const[x,y]=spot(PAD[0],PAD[1],1.6);return Math.hypot(x-PT.x,y-PT.y)<u*1.05}const b=ballAt(n),[x,y]=spot(b.x,b.y,b.z);return Math.hypot(x-PT.x,y-PT.y)<u*.62}
 function sustain(dt){V.bal=null;V.press=false;for(const n of V.notes){if(n.s||!n.dur)continue;const w=when(n);if(w>.02)break;const left=w+n.dur*V.beat;n.tot+=dt;n.on=touching(n);if(n.on)n.ok+=dt;if(n.type==='slide')V.bal=n;else V.press=n.on;
   const tk=Math.floor(-w/V.beat*2);if(tk!==n.tk){n.tk=tk;if(n.on){pluck(hz(n.n+[0,4,7,12,16,19][tk%6]),0,.15,.35);if(n.type==='slide'){noise(.12,3000+tk*300,.28,1.2);buzz(6)}else{sfx.purr();V.sv=-1.6}}}
-  if(left<=0){const r=n.ok/n.tot;if(r>.6){cheer(r>.86?1.6:.5);hit(n,r>.86)}else miss(n,r>.12?'조금 더':'놓쳤다')}}}
+  if(left<=0){const r=n.ok/n.tot;if(r>.5){cheer(r>.86?1.6:.5);hit(n,r>.86)}else miss(n,r>.12?'조금 더':'놓쳤다')}}}
 function treat(){if(!G||G.over||!G.treats)return;audio();G.treats--;G.pat=clamp(G.pat+18,0,100);V.calm=cat.churu;V.angry=V.mouth=0;sfx.pop();hud()}
 
 // 점토 방울: 고리, 꼭지, 몸통, 두른 띠, 소리 구멍 순서로 쌓습니다. 빈 방울은 같은 모양의 굽지 않은 점토색
@@ -308,7 +309,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!G)return;if(e.key==='Escape'){pause(!paused);return}if(e.repeat||paused||!$('end').hidden)return;const l={KeyD:0,KeyF:1,KeyJ:2,KeyK:3}[e.code];if(l!==undefined){if(V.sec&&V.sec.type==='peek')PT.kl=l;else tap(l)}else if(e.code==='ArrowLeft')rub(-1);else if(e.code==='ArrowRight')rub(1);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();PT.key=true}});
 addEventListener('keyup',e=>{if(e.code==='Space')PT.key=false;PT.kl=null});
 
-$('pause').onclick=()=>pause(true);$('cont').onclick=()=>pause(false);$('redo').onclick=$('again').onclick=()=>{paused=false;start()};$('back').onclick=$('list').onclick=()=>location.href='../../index.html';$('churu').onclick=treat;
+$('pause').onclick=()=>pause(true);$('cont').onclick=()=>pause(false);$('redo').onclick=$('again').onclick=()=>{paused=false;start()};$('back').onclick=$('list').onclick=()=>Kit.leave();$('churu').onclick=treat;
 // 쉬는 창과 결과 창 단추 그림
 const ic=n=>`<i class="ic ic-${n}" aria-hidden="true"></i>`;for(const[i,k]of[['cont','play'],['redo','redo'],['back','cat'],['again','redo'],['list','cat']])$(i).insertAdjacentHTML('afterbegin',ic(k));
 const sl=()=>{$('snd').innerHTML=ic(save.snd?'on':'off')+(save.snd?'소리 켜짐':'소리 꺼짐');$('snd').setAttribute('aria-pressed',save.snd)};$('snd').onclick=()=>{save.snd=!save.snd;store();sl()};sl();

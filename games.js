@@ -33,4 +33,11 @@ window.GAMES = [
     cover: 'cover.jpg',
     color: 'mint',
   },
+  {
+    id: 'legs',
+    name: '다리 사이 고양이',
+    line: '곤히 자는 삼색이 피해서 귤 집어 오기',
+    cover: 'cover.jpg',
+    color: 'mint',
+  },
 ];
