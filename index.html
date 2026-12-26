@@ -8,37 +8,45 @@
 <meta property="og:title" content="캣게임즈">
 <meta property="og:description" content="고양이로 만든 작고 말랑한 게임 모음">
 <link rel="icon" href="shared/icon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="shared/ui.css">
 <style>
 :root{color-scheme:light;--ink:#5b3f47;--cream:#fff6e9}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 18px/1.45 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
- background:radial-gradient(70% 45% at 10% 5%,#fff8d6,transparent),radial-gradient(75% 50% at 100% 35%,#ffcfc4,transparent),radial-gradient(80% 50% at 0% 85%,#cfe6d2,transparent),#ffe9d6;background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--ink);background:#f3dcc4;font:400 18px/1.45 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent}
+/* 게임 안과 같은 흐릿한 방 */
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:url(shared/ui/room.webp) center/cover}
 h1,h2,p{margin:0;font-weight:400}
-header{text-align:center;padding:clamp(34px,7vh,72px) 16px 26px}
-h1{font-size:clamp(50px,13vw,78px);line-height:1.05;color:#fff;-webkit-text-stroke:13px #c9697f;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #9c4a60) drop-shadow(0 12px 10px #5b3f4740)}
-header p{margin-top:16px;font-size:19px}
-#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),360px));justify-content:center;gap:28px;padding:6px 20px 64px;max-width:1240px;margin:auto}
-#list a{display:block;color:inherit;text-decoration:none;text-align:center;background:var(--cream);border-radius:48px;padding:16px 16px 26px;box-shadow:inset 0 5px 9px #fff,inset 0 -9px 16px #e6c4ae80,0 14px 30px #5b3f4738;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-#list a:hover{transform:translateY(-6px) rotate(-.6deg)}
+header{text-align:center;padding:clamp(30px,6vh,62px) 16px 30px}
+h1{display:inline-block;padding:6px 20px 18px;font-size:clamp(52px,14vw,80px);line-height:1.05;color:#fff;-webkit-text-stroke:15px #c9697f;paint-order:stroke fill;filter:url(#titleClay) drop-shadow(0 8px 8px #5b3f4750)}
+header p{font-size:20px;-webkit-text-stroke:7px #fff6e9;paint-order:stroke fill}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),360px));justify-content:center;gap:28px;padding:0 20px 64px;max-width:1240px;margin:auto}
+#list a{display:block;color:inherit;text-decoration:none;text-align:center;padding:18px 18px 24px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+@media(hover:hover){#list a:hover{transform:translateY(-6px) rotate(-.6deg)}}
+#list a:active{transform:scale(.98)}
 #list a:focus-visible{outline:5px solid #c9697f;outline-offset:4px}
-#list img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:34px;background:#f3d9c6}
-#list h2{font-size:31px;line-height:1.15;margin-top:16px}
-#list p{margin:5px 8px 16px}
-#list span{display:inline-block;font-size:24px;line-height:1;padding:16px 46px 15px;border-radius:32px;background:var(--c);box-shadow:inset 0 6px 8px #ffffff90,inset 0 -7px 11px var(--d),0 5px 0 var(--d)}
+/* 점토판을 눌러 파낸 자리에 그림을 끼운 듯이 */
+.pic{position:relative;border-radius:34px;overflow:hidden;box-shadow:0 2px 1px #fff,0 -1px 2px #c9a18e80}
+.pic::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 6px 9px #5b3f4759,inset 0 -2px 4px #ffffff70}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#f3d9c6}
+#list h2{font-size:32px;line-height:1.15;margin-top:16px;text-shadow:0 1.5px 0 #fff,0 3px 3px #c9907c55}
+#list p{margin:5px 8px 14px}
+#list .clay{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:66px;min-width:216px;font-size:25px;line-height:1;position:relative;z-index:1}
+#list .ic{width:38px;height:38px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="titleClay" x="-4%" y="-25%" width="108%" height="165%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 1.7 0 0 -.7" result="L"/><feFlood flood-color="#a9536b"/><feComposite in2="s" operator="in" result="e"/><feOffset in="e" dy="2" result="e1"/><feOffset in="e" dy="4" result="e2"/><feOffset in="e" dy="6" result="e3"/><feGaussianBlur in="s" stdDeviation="2.4" result="bh"/><feComposite in="bh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="bn"/><feDiffuseLighting in="bn" surfaceScale="5" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="bl"><feFuncR type="linear" slope=".42" intercept=".58"/><feFuncG type="linear" slope=".6" intercept=".4"/><feFuncB type="linear" slope=".55" intercept=".45"/></feComponentTransfer><feFlood flood-color="#dd7890"/><feBlend in2="bl" mode="multiply"/><feComposite in2="s" operator="in" result="base"/><feOffset in="L" dx="1.2" dy="2.6"/><feGaussianBlur stdDeviation="1.3" result="lo"/><feFlood flood-color="#8f3a54" flood-opacity=".75"/><feComposite in2="lo" operator="in"/><feComposite in2="s" operator="in" result="sh"/><feGaussianBlur in="L" stdDeviation="2.6" result="lh"/><feComposite in="lh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="ln"/><feDiffuseLighting in="ln" surfaceScale="6" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="ll"><feFuncR type="linear" slope=".28" intercept=".72"/><feFuncG type="linear" slope=".5" intercept=".5"/><feFuncB type="linear" slope=".48" intercept=".52"/></feComponentTransfer><feFlood flood-color="#fff1e2"/><feBlend in2="ll" mode="multiply"/><feComposite in2="L" operator="in" result="top"/><feSpecularLighting in="ln" surfaceScale="5" specularConstant=".45" specularExponent="16" lighting-color="#fff"><feDistantLight azimuth="235" elevation="50"/></feSpecularLighting><feComposite in2="L" operator="in" result="hi"/><feMerge><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="base"/><feMergeNode in="sh"/><feMergeNode in="top"/><feMergeNode in="hi"/></feMerge></filter></defs></svg>
 <header><h1>캣게임즈</h1><p>고양이로 만든 작고 말랑한 게임들</p></header>
 <main id="list"></main>
 <script src="games.js"></script>
 <script>
 document.getElementById('list').append(...window.GAMES.map(g => {
-  const a = document.createElement('a'), img = new Image(), h = document.createElement('h2'), p = document.createElement('p'), b = document.createElement('span');
-  a.href = `games/${g.id}/index.html`; a.style.setProperty('--c', g.color[0]); a.style.setProperty('--d', g.color[1]);
-  img.src = `games/${g.id}/${g.cover}`; img.alt = ''; h.textContent = g.name; p.textContent = g.line; b.textContent = '놀러 가기';
-  a.append(img, h, p, b); return a;
+  const a = document.createElement('a');
+  a.className = 'quilt'; a.href = `games/${g.id}/index.html`;
+  a.innerHTML = `<div class="pic"><img src="games/${g.id}/${g.cover}" alt="" width="960" height="720"></div><h2>${g.name}</h2><p>${g.line}</p><span class="clay ${g.color}"><i class="ic ic-paw"></i>놀러 가기</span>`;
+  return a;
 }));
 </script>
 </body>

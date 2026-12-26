@@ -1,40 +1,21 @@
 :root{color-scheme:light;--ink:#5b3f47;--cream:#fff6e9;--pink:#ff9fb2}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;word-break:keep-all}
 body{margin:0;color:var(--ink);background:#e9d3c4;font:400 16px/1.4 'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1,h2,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 main{position:relative;height:100%;overflow:hidden;background-size:cover;background-position:50% 50%}
-/* 점토 단추: 위는 빛, 아래는 그늘, 두께는 바닥색 */
-.clay{--c:#ff9fb2;--d:#d96c85;background-color:var(--c);background-image:radial-gradient(ellipse 52% 42% at 30% 20%,#ffffff75,#ffffff30 55%,#fff0),radial-gradient(ellipse 34% 40% at 76% 38%,#ffffff2e,#fff0),radial-gradient(ellipse 75% 60% at 66% 104%,color-mix(in srgb,var(--d) 34%,transparent),transparent);border-radius:34px 28px 32px 27px/29px 33px 28px 34px;box-shadow:inset 3px 5px 10px #ffffff70,inset -3px -6px 13px color-mix(in srgb,var(--d) 48%,transparent),0 4px 2px color-mix(in srgb,var(--c) 35%,var(--d)),0 10px 18px #5b3f4738;transition:transform .08s,box-shadow .08s}
-.clay:active{transform:translateY(5px) scale(1.03,.95);box-shadow:inset 4px 7px 10px color-mix(in srgb,var(--d) 50%,transparent),inset -3px -5px 8px #ffffff66,0 1px 1px var(--d),0 4px 8px #5b3f4740}
-/* 글자와 그림은 점토에 눌러 새긴 듯이 */
-.go,.tag,.panel nav button{text-shadow:0 1.5px 1px #ffffff8c}
-.arr svg,.go svg,#pause svg,.panel nav svg{filter:drop-shadow(0 1.5px .5px #ffffff99)}
-.clay:disabled{--c:#e6d6cc;--d:#c4ada0;cursor:default}
-/* 손으로 빚은 점토판 */
-.quilt{background:var(--cream) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='21' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='4' diffuseConstant='1' lighting-color='white'><feDistantLight azimuth='235' elevation='32'/></feDiffuseLighting></filter><rect width='300' height='300' filter='url(%23n)'/></svg>") 0 0/300px 300px;background-blend-mode:soft-light;box-shadow:inset 0 5px 9px #fff,inset 0 -9px 16px #e6c4ae80,0 14px 30px #5b3f4745;position:relative}
-.quilt::after{content:'';position:absolute;inset:0;border:48px solid transparent;border-image:var(--rim) 48/48px stretch;pointer-events:none}
 /* 점토 결 필터는 한 번만 굽고 다시 그리지 않도록 층을 나눕니다. 느린 폰에서는 게임 중 필터를 끕니다 */
-.clay,.cat,.pic canvas,#home h1,#ban div,#cv,#nt{will-change:transform}
-#play.lite #pause,#play.lite #churu,#play.lite #ban strong,#play.lite #ban span,#play.lite #mood{filter:none!important}
+#play.lite #ban strong,#play.lite #ban span,#play.lite #mood{filter:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#wrap{flex:1;min-height:0;max-height:690px;position:relative}
 .bells{width:138px;height:42px;display:block;margin:4px auto 0}
-.lock .pic canvas{filter:brightness(0);opacity:.32}
-.lock .lk{display:block}
-.new{animation:pop .8s cubic-bezier(.3,1.8,.5,1)}
-@keyframes pop{0%{transform:scale(.6) rotate(-7deg)}60%{transform:scale(1.05) rotate(2deg)}100%{transform:none}}
-#prev{left:max(5px,calc(50% - 246px))}#nx{right:max(5px,calc(50% - 246px))}
 
 #stage,#cv,#nt,#fx{position:absolute;inset:0;width:100%;height:100%}
 #cv{touch-action:none;cursor:pointer;display:block}#nt,#fx{pointer-events:none}#fx{overflow:hidden}
 #top{position:absolute;z-index:3;top:10px;left:12px;right:12px;max-width:560px;margin:auto;display:flex;align-items:center;gap:10px;pointer-events:none}
-#pause{pointer-events:auto;flex:none;width:54px;height:54px;border-radius:52% 48% 47% 53%/48% 53% 47% 52%;padding:0;--c:#ffe2b0;--d:#d9a45a}
-#pause svg{width:34px;display:block;margin:auto}
 #bar{flex:1;height:32px;border-radius:18px;background:#fff6e9;box-shadow:inset 0 5px 8px #5b3f4738,0 5px 12px #5b3f4730;padding:5px;position:relative;margin-right:14px}
 #fill{height:100%;border-radius:14px;background:linear-gradient(#ffc0cc,#ff8fa6);box-shadow:inset 0 3px 3px #ffffff90;position:relative;transition:background .3s;min-width:22px}
 #fill.low{background:linear-gradient(#ffb199,#f0644f)}
@@ -43,14 +24,14 @@ main{position:relative;height:100%;overflow:hidden;background-size:cover;backgro
 #sc b,#fx b{font-weight:400;-webkit-text-stroke:8px #fff;paint-order:stroke fill;white-space:nowrap}
 #sc b{display:block;font-size:31px;line-height:1.05}#sc #combo{color:#e2547a;font-size:23px}
 #foot{position:absolute;z-index:3;left:14px;right:14px;bottom:14px;max-width:540px;margin:auto;display:flex;align-items:center;gap:16px}
-#churu{flex:none;width:72px;height:72px;border-radius:48% 52% 53% 47%/53% 48% 52% 47%;padding:0;position:relative;--c:#a9dcc4;--d:#5fa98a}
-#churu svg{width:50px;display:block;margin:auto}
-#churu i{position:absolute;right:-5px;top:-5px;min-width:29px;height:29px;border-radius:15px;background:#ff7f97;color:#fff;font:400 18px/29px 'Jua',sans-serif;box-shadow:inset 0 2px 3px #ffffff80,0 3px 4px #5b3f4750}
+#churu b{position:absolute;right:-9px;bottom:-5px;width:32px;height:32px;background:url(../../shared/ui/dot-pink.webp) center/contain no-repeat;color:#fff;font:400 18px/32px 'Jua',sans-serif;text-shadow:0 1px 2px #a8405c;filter:drop-shadow(0 2px 2px #5b3f4745)}
+#pause{pointer-events:auto;flex:none;width:56px;height:56px}#pause .ic{width:42px;height:42px}
+#churu{flex:none;width:74px;height:74px;position:relative}#churu .ic{width:62px;height:62px}
 #yarn{flex:1}
 #hint{font-size:19px;line-height:1.2;text-align:center;-webkit-text-stroke:7px #fff6e9;paint-order:stroke fill;min-height:23px}
 #line{position:relative;height:20px;margin:0 14px 0 6px;background:var(--rope0) left center/40px 20px repeat-x;border-radius:10px;filter:drop-shadow(0 3px 2px #5b3f4738)}
 #thr{position:absolute;inset:0 auto 0 0;width:0;background:var(--rope1) left center/40px 20px repeat-x;border-radius:10px 0 0 10px}
-#ball{position:absolute;left:0;top:-13px;width:46px;height:46px;margin-left:-23px;will-change:transform}
+#ball{position:absolute;left:0;top:-10px;width:40px;height:40px;margin-left:-20px;will-change:transform}
 #fx b{position:absolute;font-size:29px;line-height:1;animation:up .75s ease-out both}
 #fx .bad{color:#d9546a}#fx .good{color:#1f9a72}#fx .heart{color:#ff7f9f}
 #fx .cf{animation:fall 2s ease-in both;-webkit-text-stroke:0;font-size:27px}
@@ -72,24 +53,18 @@ main{position:relative;height:100%;overflow:hidden;background-size:cover;backgro
 #ban strong{display:block;font-weight:400;font-size:50px;line-height:1.05;color:#e2627f}
 #ban span{font-size:19px}
 @keyframes ban{0%{transform:translateY(-40px) scale(.4) rotate(-9deg);opacity:0}16%{transform:scale(1.07) rotate(2deg);opacity:1}24%,82%{transform:none;opacity:1}100%{transform:scale(.7);opacity:0}}
+.panel nav{display:grid;gap:11px;margin-top:17px;position:relative;z-index:1}
+.panel nav button{min-height:62px;font-size:23px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0}
 .sheet{position:absolute;inset:0;z-index:6;background:#4a303a8c;display:grid;place-items:center;padding:22px}
 .panel{width:100%;max-width:350px;border-radius:48px;padding:0 28px 30px;text-align:center}
 .rib{--c:#ff9fb2;--d:#cf6680;position:relative;z-index:1;margin:-17px -14px 14px;padding:15px 10px 12px;border-radius:26px;font-size:clamp(27px,7.5vw,31px);line-height:1.1;color:#fff}
 .panel .bells{width:214px;height:66px}
 #score{font-size:47px;line-height:1.1;color:#e2627f}
 #nums{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px -8px 12px;font-size:14px;line-height:1.2;white-space:nowrap}#nums span{background:#ffe3d3;border-radius:17px;padding:10px 2px 8px}#nums b{display:block;font-weight:400;font-size:27px;line-height:1.1}
-.panel nav{display:grid;gap:15px;margin-top:17px;position:relative;z-index:1}
-.panel nav button{min-height:56px;font-size:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 8px}
-.panel nav svg{width:28px;height:28px;flex:none}
-/* 단추와 글씨에 점토 결 입히기. 게임 중 자주 바뀌는 글자는 가벼운 그림자로만 두께를 냅니다 */
-.clay{filter:url(#btnClay)}
 /* 첫 화면 제목과 같은 점토: 판은 단색으로 두고 빛과 두께는 필터가 빚습니다 */
-.rib.clay{background:#c9697f;box-shadow:none;transform:none;filter:url(#titleClay) drop-shadow(0 6px 6px #5b3f4745)}
-.cat h2,.mg,#score,#nums,#em,#ban strong,#ban span{filter:url(#inkClay)}
+.rib.clay{background:#c9697f;border:0;border-image:none;text-shadow:none;transform:none;filter:url(#titleClay) drop-shadow(0 6px 6px #5b3f4745)}
 #sc b,#fx b:not(.cf),#hint{text-shadow:0 2.5px 0 #e3c8b8,0 5px 5px #5b3f4740}
-#pause:not(:active),.panel nav button:not(:active){box-shadow:inset 4px 6px 9px #ffffff90,inset -4px -8px 13px color-mix(in srgb,var(--d) 62%,transparent),0 6px 1px color-mix(in srgb,var(--c) 30%,var(--d)),0 12px 16px #5b3f4745}
 
-/* 게임 목록으로 돌아가는 집 단추 */
-#hub{position:absolute;z-index:4;left:10px;top:10px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;--c:#ffe2b0;--d:#d9a45a}
-#hub svg{width:26px}
-@media(max-width:480px){#home header{padding-top:62px}}
+
+#score,#nums,#em,#ban strong,#ban span{filter:url(#inkClay)}
+#ban div,#cv,#nt,.rib{will-change:transform}

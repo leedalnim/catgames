@@ -71,7 +71,7 @@ function build(){
  // 머리: 세 게임이 같이 쓰는 한 덩어리 얼굴
  const K=P.cat=Kit.makeCat({mouths:[0,1],big:1.15});K.dress(cat);const H=P.head=K.g;H.position.set(0,1.5,.05);rig.add(H);
  // 츄르
- P.churu=new T.Group();rig.add(P.churu);add(P.churu,blob(.13,.45,.1,24,20,puffy),M.pink,0,-.5,0);add(P.churu,blob(.075,.08,.075,16,12),C('#e9b27c',2,{gloss:2}));add(P.churu,blob(.138,.15,.108,24,16,puffy),M.white,0,-.52,0);P.churu.position.set(.2,.9,1.35);P.churu.rotation.z=.55;
+ P.churu=Kit.makeChuru();rig.add(P.churu);P.churu.position.set(.2,.9,1.35);P.churu.rotation.z=.55;
  // 앞발: 손바닥과 발가락 네 개가 이음새 없이 이어진 크림색 장갑
  const W=P.paw=new T.Group(),MT=hex('#fff6ea');rig.add(W);add(W,melt([E([0,-2.25,.72],[1.3,1.2,.62]),...TOES.map(([x,y])=>E([x,y,TZ-.03],[.45,.48,.43],{k:.13}))],{step:.075,occ:[E([PAD[0],PAD[1],1.4],[.66,.46,.2]),...TOES.map(([x,y])=>E([x,y-.03,TZ+.34],[.22,.25,.14]))],shade:.38,paint:(x,y)=>mixc(MT,F,ss(-2.3,-3,y))}),soft('',{shadow:.5}));
  const drop=(x,y,z)=>[x*(1-.16*y),y,z];
@@ -193,7 +193,6 @@ function castYarn(){const S=new T.Scene(),B=new T.Group();S.add(B);S.add(new T.H
  $('ball').src=ball;const st=document.documentElement.style;st.setProperty('--rope0',`url(${rope('#fff3e4')})`);st.setProperty('--rope1',`url(${rope('#ff9fb2')})`)}
 const bell=on=>`<image href="${BELL[on?1:0]}" x="-27" y="-29" width="54" height="54"/>`;
 const bells=n=>`<svg class="bells" viewBox="0 0 170 54" aria-label="방울 ${n}개">${[0,1,2].map(i=>`<g transform="translate(${31+i*54} 30)">${bell(i<n)}</g>`).join('')}</svg>`;
-const PAW='<ellipse cx="14" cy="19" rx="7.500" ry="6"/><ellipse cx="4.500" cy="12" rx="3" ry="4"/><ellipse cx="10.500" cy="6.500" rx="3" ry="4.200"/><ellipse cx="17.500" cy="6.500" rx="3" ry="4.200"/><ellipse cx="23.500" cy="12" rx="3" ry="4"/>';
 function finish(){if(!G)return;const w=G.over===1,s=!w?0:G.pat>=80?3:G.pat>=45?2:1;if(w)G.score+=Math.round(G.pat)*10;
  const rec=w&&G.score>(save.pts[cat.id]||0),had=!!save.best[cat.id];
  if(w){if(rec)save.pts[cat.id]=G.score;save.best[cat.id]=Math.max(s,save.best[cat.id]||0);store();sfx.good();for(let i=0;i<18;i++){const e=document.createElement('b');e.className='cf';e.textContent='♥';e.style.cssText=`left:${rnd(2,96)}%;top:0;color:${['#ff8fa8','#ffd46b','#7fe3bd','#a4c8f0'][i%4]};animation-delay:${rnd(0,.5)}s`;$('fx').append(e);setTimeout(()=>e.remove(),2600)}}
@@ -309,18 +308,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!G)return;if(e.key==='Escape'){pause(!paused);return}if(e.repeat||paused||!$('end').hidden)return;const l={KeyD:0,KeyF:1,KeyJ:2,KeyK:3}[e.code];if(l!==undefined){if(V.sec&&V.sec.type==='peek')PT.kl=l;else tap(l)}else if(e.code==='ArrowLeft')rub(-1);else if(e.code==='ArrowRight')rub(1);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();PT.key=true}});
 addEventListener('keyup',e=>{if(e.code==='Space')PT.key=false;PT.kl=null});
 
-/* ---------- 점토판 테두리: 도구로 살짝 그은 듯, 굵기와 결이 흔들리는 가는 홈 한 줄 ---------- */
-{const M=112,at=(i,o)=>{const q=Math.floor(i/28),k=i%28,a=Math.PI*(1+k/24),X=(k<12?48+Math.cos(a)*(38+o):48+(k-12)*9)-120,Y=(k<12?48+Math.sin(a)*(38+o):10-o)-120,c=[1,0,-1,0][q],n=[0,1,0,-1][q];return(120+X*c-Y*n).toFixed(2)+' '+(120+X*n+Y*c).toFixed(2)};
- const side=s=>'M'+Array.from({length:M},(_,i)=>{const t=i/M*TAU;return at(i,.9*Math.sin(3*t+1)+.6*Math.sin(7*t+2)+s*(.75+.3*Math.sin(5*t)+.2*Math.sin(11*t+1)))}).join('L')+'Z',d=side(1)+side(-1);
- document.documentElement.style.setProperty('--rim',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><g fill-rule="evenodd"><path d="${d}" fill="#fff" fill-opacity=".9" transform="translate(.7 1.3)"/><path d="${d}" fill="#d8a48f" fill-opacity=".6"/></g></svg>`)}")`)}
-
 $('pause').onclick=()=>pause(true);$('cont').onclick=()=>pause(false);$('redo').onclick=$('again').onclick=()=>{paused=false;start()};$('back').onclick=$('list').onclick=()=>location.href='../../index.html';$('churu').onclick=treat;
 // 쉬는 창과 결과 창 단추 그림
-const ico=(c,s,v='0 0 28 28')=>`<svg viewBox="${v}" fill="${c}" stroke="${c}" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s}</svg>`,SPK='<path d="M4 11h4l6-5v16l-6-5H4Z" stroke-width="3.5"/>';
-const ICO={play:ico('#2f6f55','<path d="M9 6.500 21 14 9 21.500Z" stroke-width="5"/>'),paw:ico('#2f6f55',PAW),
- on:ico('#8a5a3c',SPK+'<path d="M19 10.500q2.500 3.500 0 7M22.800 7q5 7 0 14" fill="none" stroke-width="3"/>'),off:ico('#8a5a3c',SPK+'<path d="m19.500 11 6 6m0-6-6 6" fill="none" stroke-width="3.200"/>'),
- redo:ico('#8a5a3c','<path d="M22.500 15.500A8.700 8.700 0 1 1 19.500 8" fill="none" stroke-width="4"/><path d="M21.500 4v6.500H15Z" stroke-width="2.500"/>'),
- cat:ico('#8f3a50','<path d="M-20 2-19.500-13Q-19-19.500-13.500-16.500L-7-12H7L13.500-16.500Q19-19.500 19.500-13L20 2C20 15 10 20 0 20S-20 15-20 2Z"/><g fill="#ffe3e8"><circle cx="-8" cy="1" r="3"/><circle cx="8" cy="1" r="3"/></g><path d="M-5 8q2.500 4 5 0 2.500 4 5 0" fill="none" stroke="#ffe3e8" stroke-width="2.600"/>','-22 -21 44 44')};
-for(const[i,k]of[['cont','play'],['redo','redo'],['back','cat'],['again','redo'],['list','cat']])$(i).insertAdjacentHTML('afterbegin',ICO[k]);
-const sl=()=>{$('snd').innerHTML=save.snd?ICO.on+'소리 켜짐':ICO.off+'소리 꺼짐';$('snd').setAttribute('aria-pressed',save.snd)};$('snd').onclick=()=>{save.snd=!save.snd;store();sl()};sl();
+const ic=n=>`<i class="ic ic-${n}" aria-hidden="true"></i>`;for(const[i,k]of[['cont','play'],['redo','redo'],['back','cat'],['again','redo'],['list','cat']])$(i).insertAdjacentHTML('afterbegin',ic(k));
+const sl=()=>{$('snd').innerHTML=ic(save.snd?'on':'off')+(save.snd?'소리 켜짐':'소리 꺼짐');$('snd').setAttribute('aria-pressed',save.snd)};$('snd').onclick=()=>{save.snd=!save.snd;store();sl()};sl();
 Kit.boot(()=>{build();BELL=castBells();castYarn();castMoods();$('play').style.backgroundImage=cat.bg;$('play').classList.add('on');quality=clamp((save.q|0)-1,0,3);start();pose();R3.shadowMap.needsUpdate=true;draw();new ResizeObserver(fit).observe(document.body);Kit.loaded();requestAnimationFrame(loop)});

@@ -3,27 +3,27 @@
    name  화면에 보이는 이름
    line  한 줄 소개
    cover 표지 그림 (games/폴더/ 안의 파일, 가로 4 : 세로 3)
-   color 카드 단추 색과 단추 두께 색 */
+   color 카드 단추 색 (pink, mint, milk, blue, yellow) */
 window.GAMES = [
   {
     id: 'claw',
     name: '고양이 발톱깎기',
     line: '조는 고양이 눈치 보며, 박자 맞춰 싹둑',
     cover: 'cover.jpg',
-    color: ['#ff9fb2', '#d96c85'],
+    color: 'pink',
   },
   {
     id: 'water',
     name: '나물이 물먹이기',
     line: '입 벌리면 꾹, 딱 알맞은 만큼만',
     cover: 'cover.jpg',
-    color: ['#a9d8f2', '#5f9fc4'],
+    color: 'blue',
   },
   {
     id: 'dig',
     name: '감자 고구마 캐기',
     line: '모래 한가득! 살살 털어 봉투에 쏙',
     cover: 'cover.jpg',
-    color: ['#ffd27a', '#d99a35'],
+    color: 'yellow',
   },
 ];

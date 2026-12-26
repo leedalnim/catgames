@@ -25,10 +25,14 @@ games/
   dig/              index.html, game.js, cover.jpg
 shared/             여러 게임이 같이 쓰는 것
   kit.js            화면 틀, 단계 해금, 인내심, 소리, 점토 재질, 고양이 네 마리
-  kit.css           점토 단추, 쿠션 판, 단계 카드
+  kit.css           게임 화면 배치
+  ui.css, ui/       메인과 게임이 같이 쓰는 점토 단추, 아이콘, 점토판
+  clay.js           미리 구운 점토 무늬
   icon.svg
   vendor/           외부 라이브러리 (three.js r128)
 ```
+
+`tools/`는 무늬와 단추를 굽는 도구입니다. 게임에서는 쓰지 않습니다.
 
 ## 새 게임 더하기
 

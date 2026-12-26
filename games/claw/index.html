@@ -9,6 +9,7 @@
 <meta property="og:description" content="조는 고양이 눈치 보며, 박자 맞춰 발톱을 깎는 말랑한 리듬 게임">
 <link rel="icon" href="../../shared/icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../shared/ui.css">
 <link rel="stylesheet" href="style.css">
 <style>
 /* 불러오는 화면: 스크립트보다 먼저 뜨도록 여기에 둡니다 */
@@ -24,18 +25,6 @@
 <body>
 <div id="load" role="status"><img src="loading.webp" alt="" width="260" height="230"><i><b></b><b></b><b></b></i><p>탱자 깨우는 중</p></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <!-- 단추 점토: 겉면은 손으로 누른 결, 어두운 글자와 그림만 골라 도톰하게 올립니다 -->
- <filter id="btnClay" x="-35%" y="-35%" width="170%" height="200%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5" result="n"/>
-  <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="s"/>
-  <feDiffuseLighting in="n" surfaceScale="3.4" diffuseConstant="1.14" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>
-  <feGaussianBlur in="d" stdDeviation=".7" result="l"/><feBlend in="s" in2="l" mode="multiply"/><feComposite in2="s" operator="in" result="base"/>
-  <feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 0 4 -1.9" result="L"/>
-  <feOffset in="L" dx=".8" dy="2"/><feGaussianBlur stdDeviation="1" result="lo"/><feFlood flood-color="#5b3f47" flood-opacity=".38"/><feComposite in2="lo" operator="in"/><feComposite in2="s" operator="in" result="sh"/>
-  <feComposite in="base" in2="L" operator="in" result="top"/>
-  <feGaussianBlur in="L" stdDeviation="1.3"/><feSpecularLighting surfaceScale="3.5" specularConstant=".5" specularExponent="14" lighting-color="#ffe9dc"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in2="L" operator="in" result="hi"/>
-  <feMerge><feMergeNode in="base"/><feMergeNode in="sh"/><feMergeNode in="top"/><feMergeNode in="hi"/></feMerge>
- </filter>
  <!-- 글씨 점토: 판 위의 글자를 살짝 도톰하게 -->
  <filter id="inkClay" x="-8%" y="-20%" width="116%" height="150%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="n"/>
@@ -66,15 +55,15 @@
 </defs></svg>
 <main id="play">
   <div id="stage"><canvas id="cv" aria-label="고양이와 앞발. 음악에 맞춰 누르거나 문지르세요. 키보드는 디, 에프, 제이, 케이와 좌우 화살표, 스페이스."></canvas><canvas id="nt" aria-hidden="true"></canvas><div id="think" aria-live="polite" hidden><span></span></div><div id="fx" aria-hidden="true"></div></div>
-  <div id="top"><button id="pause" class="clay" aria-label="잠깐 쉬기"><svg viewBox="0 0 34 34" fill="#8a5a3c"><rect x="7.500" y="6" width="7.500" height="22" rx="3.700"/><rect x="19" y="6" width="7.500" height="22" rx="3.700"/></svg></button>
+  <div id="top"><button id="pause" class="clay dot" aria-label="잠깐 쉬기"><i class="ic ic-pause"></i></button>
     <div id="bar" role="meter" aria-label="인내심"><div id="fill"><svg id="mood" viewBox="-26 -26 52 52" aria-hidden="true"></svg></div></div></div>
   <div id="sc"><b id="pts">0</b><b id="combo"></b></div>
   <div id="ban" aria-live="polite"></div>
-  <div id="foot"><button id="churu" class="clay" aria-label="츄르 주기"><svg viewBox="0 0 50 50" aria-hidden="true"><g transform="rotate(38 25 25)"><rect x="17" y="12" width="16" height="35" rx="6" fill="#ff9fb2"/><rect x="17" y="22" width="16" height="13" fill="#fff6e9"/><path d="M25 32c-6-4-4-8-1.500-7.500L25 26l1.500-1.500C29 24 31 28 25 32Z" fill="#ff7f97"/><path d="M20 12h10l-2-6h-6Z" fill="#ffd9e0"/><ellipse cx="25" cy="4.500" rx="4.500" ry="3.500" fill="#e9b27c"/></g></svg><i id="cn">2</i></button>
+  <div id="foot"><button id="churu" class="clay dot mint" aria-label="츄르 주기"><i class="ic ic-churu"></i><b id="cn">2</b></button>
     <div id="yarn"><p id="hint"></p><div id="line" aria-hidden="true"><div id="thr"></div><img id="ball" alt=""></div></div></div>
-  <div id="rest" class="sheet" hidden><div class="panel quilt"><div class="rib clay">잠깐 쉬는 중</div><nav><button id="cont" class="clay" style="--c:#a9dcc4;--d:#5fa98a">이어서 하기</button><button id="snd" class="clay" style="--c:#ffe2b0;--d:#d9a45a"></button><button id="redo" class="clay" style="--c:#ffe2b0;--d:#d9a45a">처음부터</button><button id="back" class="clay hub">다른 게임 하기</button></nav></div></div>
+  <div id="rest" class="sheet" hidden><div class="panel quilt"><div class="rib clay">잠깐 쉬는 중</div><nav><button id="cont" class="clay mint">이어서 하기</button><button id="snd" class="clay milk"></button><button id="redo" class="clay milk">처음부터</button><button id="back" class="clay hub">다른 게임 하기</button></nav></div></div>
   <div id="end" class="sheet" hidden><div class="panel quilt"><div class="rib clay" id="et"></div><div id="stars"></div><div id="score"></div><div id="nums"></div><p id="em"></p>
-    <nav><button id="again" class="clay" style="--c:#a9dcc4;--d:#5fa98a">다시 하기</button><button id="list" class="clay hub">다른 게임 하기</button></nav></div></div>
+    <nav><button id="again" class="clay mint">다시 하기</button><button id="list" class="clay hub">다른 게임 하기</button></nav></div></div>
 </main>
 
 <script src="../../shared/vendor/three-r128.min.js"></script>
