@@ -6,7 +6,7 @@ const calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
  naps: 눈치게임 앞 판과 뒤 판(doze 조는 박자, warn 낌새 박자, look 쳐다보는 박자, fake 낌새만 보이고 다시 잘 확률, cuts 발톱 하나에 필요한 싹둑, grace 쳐다봐도 봐주는 시간(초))
  박자가 어려우면 bpm을 낮추고 PERFECT, GOOD(판정 여유, 초)를 늘립니다. 박자 모양은 PAT에서 앞쪽일수록 쉽습니다
  bpm 노래 빠르기, appr 동그라미가 겹치기까지 시간(초), irk 놓쳤을 때 줄어드는 인내심, drain 가만히 있어도 1초마다 줄어드는 인내심, key 노래 음높이, churu 츄르 효과(초), treats 츄르 개수 */
-const cat={id:'taeng',name:'탱자',menu:['tap','slide','peek','pet','tap','hold','peek'],
+const cat={id:'taeng',name:'고양이',menu:['tap','slide','peek','pet','tap','hold','peek'],
   naps:[{doze:[3.5,6],warn:1.1,look:2.3,fake:.3,cuts:6,grace:.3},{doze:[2.6,4.8],warn:.85,look:2.4,fake:.4,cuts:6,grace:.24}],
   bpm:96,appr:1.25,irk:8,drain:.5,key:294,churu:5,treats:2,sway:.16,
   ...Kit.CATS.taeng,towel:'#9dc3e6',trim:'#fff1dd',

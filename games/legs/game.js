@@ -7,7 +7,7 @@ const DRAIN=.62,BUMP=18,MUG=2.7,HR=.27,HOME=[1.42,3.1],GOALZ=2.95,TABLE=-3.35,KI
 const hard=()=>Math.min(1,S.done/(N-1)),napTime=()=>rnd(1.9,3.3)-.9*hard(),warnTime=()=>1.25-.35*hard(),blockTime=()=>rnd(1.5,2.1)+.5*hard(),tailW=()=>1.15+.75*hard();
 let S=null,cat,body,tail,paws,hand,legs=[],bolts,basket,items=[],keys={};
 Kit.start({id:'legs',direct:true,bright:.96,title:'다리 사이 고양이',how:'손을 끌어 고양이를 피해 물건을 가져오세요. 키보드는 화살표.',
- stages:[{name:'삼색이',cat:CAT,room:Kit.ROOM.day,light:Kit.LIGHT.day}],center:[0,1,0],music:{bpm:80,key:277},reach:6.2,sunAt:[-5,8,3],
+ stages:[{name:'고양이',cat:CAT,room:Kit.ROOM.day,light:Kit.LIGHT.day}],center:[0,1,0],music:{bpm:80,key:277},reach:6.2,sunAt:[-5,8,3],
  goal:()=>S?`챙긴 것 ${S.done} / ${N}`:'',
  // 내 다리를 내려다보는 눈높이. 발끝 너머 탁자까지 한눈에 보입니다
  view(w,h){const a=.98,t=Math.tan(12*Math.PI/180),top=122,bt=62,ef=Math.max(200,h-top-bt),d=Math.max(6.9/2/t*h/ef,4.15/2/t/Kit.cam.aspect),sh=(top-bt)/2*2*d*t/h/Math.sin(a),cz=.05-sh;Kit.cam.position.set(0,Math.sin(a)*d,cz+Math.cos(a)*d);Kit.cam.lookAt(0,0,cz)},
@@ -41,7 +41,7 @@ Kit.start({id:'legs',direct:true,bright:.96,title:'다리 사이 고양이',how:
  enter(i,g){S={g,done:0,st:'nap',t:2.4,age:0,n:0,x:HOME[0],z:HOME[1],hx:HOME[0],hz:HOME[1],vx:0,vz:0,v:0,lane:1,hold:-1,lx:null,ly:0,safe:0,hits:0,row:0,best:0,quiet:1,bx:0,side:1,paw:0,ph:0,wake:0,spill:0,said:0};items.forEach((q,k)=>{q.st=0;q.t=0;q.g.visible=true;q.g.scale.setScalar(1);q.g.position.set(...q.home);q.g.rotation.set(0,(k%2?.4:-.3),0)});if(g)say('손을 끌어 다리 위로 지나가요');pose(.016)},
  press(){S.lx=null},idle(){},
  step(dt,g){S.n+=dt;S.age+=dt;S.t-=dt;S.safe=Math.max(0,S.safe-dt);if(!g.over){Kit.tire(DRAIN*dt);nap(dt,g)}move(dt,g);pose(dt)},
- result(g,w){return{title:w?(S.hits?'다 가져왔다!':'고양이도 몰랐다냥!'):'삼색이가 가 버렸어요',nums:[['챙긴 것',S.done],['연속 성공',S.best],['건드림',S.hits]],line:w?'이제 화장실만 안 가면 돼요…':'다리는 편한데 마음이 허전해요.'}}
+ result(g,w){return{title:w?(S.hits?'다 가져왔다!':'고양이도 몰랐다냥!'):'고양이가 가 버렸어요',nums:[['챙긴 것',S.done],['연속 성공',S.best],['건드림',S.hits]],line:w?'이제 화장실만 안 가면 돼요…':'다리는 편한데 마음이 허전해요.'}}
 });
 function to(st,t){S.st=st;S.t=t;S.age=0}
 // 삼색이의 잠버릇: 새근새근(nap) → 꿈틀(warn) → 뒤척여 한쪽 막기(roll) 또는 앞발 쭉(paw) → 다시

@@ -14,7 +14,7 @@ window.GAMES = [
   },
   {
     id: 'water',
-    name: '나물이 물먹이기',
+    name: '고양이 물먹이기',
     line: '입 벌리면 꾹, 딱 알맞은 만큼만',
     cover: 'cover.jpg',
     color: 'blue',
@@ -29,14 +29,14 @@ window.GAMES = [
   {
     id: 'ginseng',
     name: '몰래 홍삼 먹기',
-    line: '자는 유자 옆에서 살살, 눈 뜨면 얼음!',
+    line: '자는 고양이 옆에서 살살, 눈 뜨면 얼음!',
     cover: 'cover.jpg',
     color: 'mint',
   },
   {
     id: 'legs',
     name: '다리 사이 고양이',
-    line: '곤히 자는 삼색이 피해서 귤 집어 오기',
+    line: '곤히 자는 고양이 피해서 귤 집어 오기',
     cover: 'cover.jpg',
     color: 'mint',
   },

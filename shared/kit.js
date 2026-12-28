@@ -7,15 +7,15 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,hex=h=>new T.Co
 
 /* ---------- 고양이 네 마리의 생김새 ---------- */
 const CATS={
- namul:{name:'나물',fur:'#e9cbab',tip:'#fff4e6',eye:'#4a3a30',iris:'#b5cc8e',nose:'#dd9185',bean:'#f4a9a2'},
- taeng:{name:'탱자',fur:'#b3aba3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#ee8a8c',bean:'#f79a9a',stripe:'#645d5b'}, // 고등어 줄무늬
- yuja:{name:'유자',fur:'#cdb08e',tip:'#fffaf2',eye:'#4d3a34',nose:'#ef8f90',bean:'#f8a6ab',stripe:'#7d5d49',coat:'tabby2',tux:1}, // 갈색 고등어에 흰 양말. 탱자와 다르게 끊어진 줄무늬
- kongi:{name:'콩이',fur:'#45404d',tip:'#fffaf4',eye:'#ffd76a',nose:'#f09aa4',bean:'#e9a0ac',dark:1,tux:1}, // 검정 턱시도
+ namul:{tag:'namul',name:'고양이',fur:'#e9cbab',tip:'#fff4e6',eye:'#4a3a30',iris:'#b5cc8e',nose:'#dd9185',bean:'#f4a9a2'},
+ taeng:{tag:'taeng',name:'고양이',fur:'#b3aba3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#ee8a8c',bean:'#f79a9a',stripe:'#645d5b'}, // 고등어 줄무늬
+ yuja:{tag:'yuja',name:'고양이',fur:'#cdb08e',tip:'#fffaf2',eye:'#4d3a34',nose:'#ef8f90',bean:'#f8a6ab',stripe:'#7d5d49',coat:'tabby2',tux:1}, // 갈색 고등어에 흰 양말. 탱자와 다르게 끊어진 줄무늬
+ kongi:{tag:'kongi',name:'고양이',fur:'#45404d',tip:'#fffaf4',eye:'#ffd76a',nose:'#f09aa4',bean:'#e9a0ac',dark:1,tux:1}, // 검정 턱시도
  // 동네 코숏들. stripe와 patch는 무늬 두 가지 색, coat는 무늬 모양
- cow:{name:'젖소',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#4a4550',coat:'cow'},
- calico:{name:'삼색이',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#f0a45c',patch:'#4b4550',coat:'calico'},
- tortie:{name:'카오스',fur:'#dd9659',tip:'#f6d3ad',eye:'#ffd76a',nose:'#d98a86',bean:'#f3aaa4',stripe:'#574b50',patch:'#efc48f',coat:'tortie',dark:1},
- cheese:{name:'치즈',fur:'#f8bd78',tip:'#fff6e8',eye:'#4a2f2a',nose:'#ef8a80',bean:'#f9a09c',stripe:'#e08f42',coat:'tabby'}
+ cow:{tag:'cow',name:'고양이',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#4a4550',coat:'cow'},
+ calico:{tag:'calico',name:'고양이',fur:'#fffaf3',tip:'#fffaf4',eye:'#4a2f2a',nose:'#f093a0',bean:'#f7a3a8',stripe:'#f0a45c',patch:'#4b4550',coat:'calico'},
+ tortie:{tag:'tortie',name:'고양이',fur:'#dd9659',tip:'#f6d3ad',eye:'#ffd76a',nose:'#d98a86',bean:'#f3aaa4',stripe:'#574b50',patch:'#efc48f',coat:'tortie',dark:1},
+ cheese:{tag:'cheese',name:'고양이',fur:'#f8bd78',tip:'#fff6e8',eye:'#4a2f2a',nose:'#ef8a80',bean:'#f9a09c',stripe:'#e08f42',coat:'tabby'}
 };
 
 /* ---------- 저장 ---------- */
@@ -165,15 +165,15 @@ function bake(sc,cm,N){R3.setPixelRatio(1);R3.setSize(N,N,false);cm.aspect=1;cm.
 function castBells(){const S=new T.Scene(),c=new T.PerspectiveCamera(24,1,1,30),B=new T.Group();S.add(B);S.add(new T.HemisphereLight(0xffffff,0xffffff,1));const gap=(x,y,z)=>z<0?1:Math.min(Math.hypot(x,y+.32)-.14,y<-.32?Math.abs(x)-.05:1);
  const body=blob(1,.96,1,150,100,(x,y,z)=>{const d=gap(x,y,z),k=1-.13*ss(.04,-.03,d)+.022*Math.exp(-(((d-.075)/.04)**2));return[x*k,y*k,z*k]}),m=clay(2,{vertexColors:true,gloss:1.6}),t=clay(2,{gloss:1.6});add(B,body,m);const band=new T.TorusGeometry(1,.042,16,90);band.rotateX(Math.PI/2);add(B,band,t,0,.1,0);add(B,blob(.23,.075,.23,30,16),t,0,.95,0);add(B,new T.TorusGeometry(.17,.052,16,44),t,0,1.15,0);B.rotation.set(.14,-.2,-.1);c.position.set(0,.16,6.9);
  return[['#f1e0d3','#e6d0c0','#b99c8d'],['#ffd060','#ffc248','#7d4a26']].map(([a,b,h])=>{const A=hex(a),D=hex(h);paint(body,(x,y,z)=>mix(A,D,ss(.035,-.015,gap(x,y,z))));t.color.set(b);return bake(S,c,200).toDataURL()})}
-function castMood(cat){if(MOODS[cat.name])return;if(!stage2){const S=new T.Scene();S.add(new T.HemisphereLight(0xffffff,0xffffff,1));stage2={S,c:new T.PerspectiveCamera(24,1,1,30),k:makeCat()};S.add(stage2.k.g);stage2.k.g.traverse(o=>{if(o.material===stage2.k.M.wh)o.visible=false});stage2.c.position.set(0,.3,8.4);stage2.c.lookAt(0,.22,0)}
- const{S,c,k}=stage2,N=192;k.dress(cat);MOODS[cat.name]=[{shut:1},{},{anger:.9,mouth:1.2}].map(f=>{k.face(f);const cv=bake(S,c,N),[a,g]=mk(N,N),[o,x]=mk(N,N);g.drawImage(cv,0,0,N,N);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,N,N);for(let i=0;i<32;i++)x.drawImage(a,Math.cos(i/32*TAU)*7,Math.sin(i/32*TAU)*7);x.drawImage(cv,0,0,N,N);return o.toDataURL()})}
+function castMood(cat){if(MOODS[cat.tag])return;if(!stage2){const S=new T.Scene();S.add(new T.HemisphereLight(0xffffff,0xffffff,1));stage2={S,c:new T.PerspectiveCamera(24,1,1,30),k:makeCat()};S.add(stage2.k.g);stage2.k.g.traverse(o=>{if(o.material===stage2.k.M.wh)o.visible=false});stage2.c.position.set(0,.3,8.4);stage2.c.lookAt(0,.22,0)}
+ const{S,c,k}=stage2,N=192;k.dress(cat);MOODS[cat.tag]=[{shut:1},{},{anger:.9,mouth:1.2}].map(f=>{k.face(f);const cv=bake(S,c,N),[a,g]=mk(N,N),[o,x]=mk(N,N);g.drawImage(cv,0,0,N,N);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,N,N);for(let i=0;i<32;i++)x.drawImage(a,Math.cos(i/32*TAU)*7,Math.sin(i/32*TAU)*7);x.drawImage(cv,0,0,N,N);return o.toDataURL()})}
 let C,R3,scene,cam,sun,hemi,lamp,G=null,cur=0,paused=false,quality=0,CW=0,CH=0,fresh=-1,shownMood='',H0={};
 const put=(k,v,f)=>{if(H0[k]!==v){H0[k]=v;f(v)}},say=s=>put('hint',s,v=>$('hint').textContent=v),openStage=i=>i===0||!!save.best[i-1];
 const spot=(x,y,z)=>{const v=new T.Vector3(x,y,z).project(cam);return[(v.x+1)/2*CW,(1-v.y)/2*CH]},raycaster=()=>K.rc||(K.rc=new T.Raycaster());
 // 화면 좌표를 평면 위의 점으로
 function onPlane(x,y,n,d){const r=raycaster(),o=new T.Vector3();r.setFromCamera({x:x/CW*2-1,y:1-y/CH*2},cam);return r.ray.intersectPlane(new T.Plane(n,-d),o)?o:null}
 function pop(s,p,c=''){const e=document.createElement('b'),[a,b]=Array.isArray(p)?spot(...p):spot(p.x,p.y,p.z);e.textContent=s;e.className=c;e.style.left=clamp(a,70,CW-70)+'px';e.style.top=clamp(b,130,CH-90)+'px';$('fx').append(e);setTimeout(()=>e.remove(),c==='big'?1500:900)}
-function mood(){const c=C.stages[G.i].cat,m=G.pat<35?2:G.pat<65?1:0,k=c.name+m;if(k===shownMood)return;shownMood=k;$('mood').innerHTML=MOODS[c.name].map((u,i)=>`<image href="${u}" x="-26" y="-26" width="52" height="52" opacity="${i===m?1:0}"/>`).join('')}
+function mood(){const c=C.stages[G.i].cat,m=G.pat<35?2:G.pat<65?1:0,k=c.tag+m;if(k===shownMood)return;shownMood=k;$('mood').innerHTML=MOODS[c.tag].map((u,i)=>`<image href="${u}" x="-26" y="-26" width="52" height="52" opacity="${i===m?1:0}"/>`).join('')}
 function hud(){put('w',Math.round(clamp(G.pat,7,100)),v=>$('fill').style.width=v+'%');put('low',G.pat<35,v=>$('fill').className=v?'low':'');mood();put('p',G.score,v=>$('pts').textContent=v.toLocaleString());put('g',C.goal(G),v=>$('goal').textContent=v)}
 const cheer=n=>{G.pat=clamp(G.pat+n,0,100)};
 function tire(n){if(!G||G.over)return;G.pat=clamp(G.pat-n,0,100);if(G.pat<=0)end(false)}

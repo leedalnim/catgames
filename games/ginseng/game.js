@@ -7,8 +7,8 @@ const{T,rnd,clamp,ss,ease,calm,clay,blob,puffy,add,PT,pop,say,E,L,tube,melt,hex,
 const CX=-.72,CY=.62,STICKS=6,QUIET=150,SNORE=620,TEAR=230,PUSH=620,DRAIN=1,hard=n=>Math.min(1,n/(STICKS-1)),warnTime=n=>.85-.33*hard(n),lookTime=n=>rnd(1.2,1.7)+.7*hard(n),napTime=n=>rnd(3.2,5.6)-1.3*hard(n);
 const HOME=[.72,-2.02,2.2],LEN=2.1,ME=[1.02,1.02,1.3];
 let S=null,me,cat,body,chest,bubble,stick,cap,jelly,thumb,grip,pinch,waves,box,keys={};
-Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:'오른쪽으로 끌어 봉지를 뜯고, 위로 밀어 올려 짜 먹어요. 유자가 눈을 뜨면 가만히 있으세요. 키보드는 오른쪽과 위쪽 화살표, 빨리는 시프트.',
- stages:[{name:'유자',cat:CAT,room:Kit.ROOM.pink,light:Kit.LIGHT.pink}],center:[0,1.6,1],music:{bpm:72,key:262},reach:5,
+Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:'오른쪽으로 끌어 봉지를 뜯고, 위로 밀어 올려 짜 먹어요. 고양이가 눈을 뜨면 가만히 있으세요. 키보드는 오른쪽과 위쪽 화살표, 빨리는 시프트.',
+ stages:[{name:'고양이',cat:CAT,room:Kit.ROOM.pink,light:Kit.LIGHT.pink}],center:[0,1.6,1],music:{bpm:72,key:262},reach:5,
  goal:()=>S?`홍삼 ${Math.min(S.done+1,STICKS)} / ${STICKS}`:'',
  view(w,h){const t=Math.tan(12*Math.PI/180),top=100,bt=50,ef=Math.max(200,h-top-bt),d=Math.max(5.7/2/t*h/ef,3.75/2/t/Kit.cam.aspect),vh=2*d*t,cy=-.18+(top-bt)/2*vh/h;Kit.cam.position.set(0,cy+d*.16,d+.4);Kit.cam.lookAt(0,cy,.4)},
  // 왼쪽 방석에서 자는 유자와 오른쪽 아래 스틱은 또렷하게, 오른쪽 앞에서 이쪽을 보고 먹는 사람은 흐릿하게
@@ -48,7 +48,7 @@ Kit.start({id:'ginseng',direct:true,bright:.98,title:'몰래 홍삼 먹기',how:
  enter(i,g){S={g,done:0,st:'nap',t:3.6,age:0,n:0,snore:0,phase:'in',pt:0,tear:0,push:0,v:0,loud:0,row:0,best:0,clean:0,caught:0,dirty:0,lx:null,ly:0,hide:1,wake:0,nz:0,grace:0,told:0};if(g)say('봉지를 오른쪽으로 살살 끌어 뜯어요');pose(.016)},
  press(){S.lx=null},idle(){},
  step(dt,g){S.n+=dt;S.age+=dt;S.pt+=dt;S.t-=dt;nap(dt,g);hand(dt,g);pose(dt)},
- result(g,w){return{title:w?(S.caught?'홍삼 다 먹었다!':'완전 범죄 성공!'):'유자가 깼다냥!',nums:[['먹은 홍삼',S.done],['조용히',S.clean],['들킴',S.caught]],line:w?'유자는 아직도 꿈나라예요.':'츄르인 줄 알았는데 홍삼이라 삐졌어요.'}}
+ result(g,w){return{title:w?(S.caught?'홍삼 다 먹었다!':'완전 범죄 성공!'):'고양이가 깼다냥!',nums:[['먹은 홍삼',S.done],['조용히',S.clean],['들킴',S.caught]],line:w?'고양이는 아직도 꿈나라예요.':'츄르인 줄 알았는데 홍삼이라 삐졌어요.'}}
 });
 // 홍삼 먹는 사람. 앞쪽 가까이 있어 초점이 나간 듯 흐릿합니다. 표정별로 한 번씩만 그려 줄였다 늘려 흐리고, 게임 중에는 그림만 바꿔 끼웁니다
 function person(){const N=830,cv=document.createElement('canvas'),R3=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}),sc=new T.Scene(),cm=new T.OrthographicCamera(-3.5,3.5,2.4,-4.6,.1,20),g=new T.Group(),L0=Kit.LIGHT.pink;cm.position.z=8;cm.updateMatrixWorld();sc.add(new T.HemisphereLight(0xffffff,0xffffff,1),g);R3.setSize(N,N,false);
@@ -68,7 +68,7 @@ function to(st,t){S.st=st;S.t=t;S.age=0}
 function nap(dt,g){
  S.snoreT=S.st==='nap'?(S.snoreT||0)+dt:0;const c=S.snoreT%3.3;S.on=S.st==='nap'&&c>1.35&&c<3;S.snore=ease(S.snore,S.on?1:0,8,dt);
  if(S.on&&!S.was){pop('드르렁~',[-.75,1.95,0],'snore');Kit.noise(.9,170,.5,1.2);Kit.tone([95,130,85],.9,.05,'triangle')}S.was=S.on;
- if(g.over){if(g.over===2&&!S.bye){S.bye=1;Kit.sfx.meow();say('유자가 벌떡! 츄르인 줄 알았대요')}return}
+ if(g.over){if(g.over===2&&!S.bye){S.bye=1;Kit.sfx.meow();say('고양이가 벌떡! 츄르인 줄 알았대요')}return}
  if(S.st==='nap'&&S.t<=0&&!S.on){to('warn',warnTime(S.done));Kit.tone([330,470],.14,.14,'triangle');Kit.buzz(10);say('뒤척… 멈출 준비!')}
  else if(S.st==='warn'&&S.t<=0){to('look',lookTime(S.done));S.grace=.2;Kit.tone([560,420],.18,.16,'triangle');say('얼음! 움직이지 말아요')}
  else if(S.st==='look'&&S.t<=0){to('nap',napTime(S.done));S.snoreT=0;Kit.sfx.purr();Kit.cheer(1.5);say('다시 잠들었어요')}

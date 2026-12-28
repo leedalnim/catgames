@@ -49,7 +49,7 @@ Kit.start({id:'dig',direct:true,reach:5.6,title:'감자 고구마 캐기',how:'�
   const inside=Math.abs(S.x)<W-.1&&Math.abs(S.z-CZ)<D-.05;
   if(S.load){carry(dt,g);pose(dt,1.25+(Math.hypot(S.x-BIN.x,S.z-BIN.z)<1?.25:0))}else{const v=Math.hypot(S.vx,S.vz);if(on&&inside&&S.st==='wait'){dig(dt,v);pose(dt,S.h[at(S.x,S.z-.2)]+.06)}else pose(dt,1.05)}
   if(!g.over)hint(dt);
-  if(!g.over){if(S.st==='wait')Kit.tire(dt*RUSH);if(S.got>=S.total&&!S.load){if(S.ci<VISITS-1&&S.st==='wait'){S.st='swap';S.t=0;say('반짝반짝! 그런데 콩이가 또…?')}else if(S.st==='wait'&&S.ci===VISITS-1){pop('화장실 반짝반짝!',[0,1.6,0],'big');Kit.end(true)}}}},
+  if(!g.over){if(S.st==='wait')Kit.tire(dt*RUSH);if(S.got>=S.total&&!S.load){if(S.ci<VISITS-1&&S.st==='wait'){S.st='swap';S.t=0;say('반짝반짝! 그런데 고양이가 또…?')}else if(S.st==='wait'&&S.ci===VISITS-1){pop('화장실 반짝반짝!',[0,1.6,0],'big');Kit.end(true)}}}},
  result(g,w){return{title:w?(S.broke===0&&S.clean>=S.total?'달인의 삽질!':'화장실이 반짝반짝'):'못 기다리고 가 버렸어요',nums:[['캔 것',S.got],['깔끔하게',S.clean],['부서짐',S.broke]],line:w?'인내심을 75 넘게 남기면 방울 셋!':'감자부터 빨리 치워 주세요. 이불이 위험해요.'}}
 });
 function bury(k,x,z,half){let n=0;if(x==null)do{x=rnd(-W+.5,W-.5);z=rnd(-D+.5,D-.55)+CZ}while((Math.hypot(x-BIN.x,z-BIN.z)<1.15||S.items.some(q=>!q.in&&Math.hypot(q.x-x,q.z-z)<.82))&&n++<60);

@@ -5,7 +5,7 @@ const{T,rnd,clamp,ss,ease,calm,clay,blob,puffy,add,curve,PT,pop,say}=Kit,N=Kit.C
 const SIPS=12,hard=n=>Math.min(1,n/(SIPS-1)),openTime=n=>3.4-1.5*hard(n),bandSize=n=>.27-.12*hard(n),speed=n=>.42+.2*hard(n);
 const Z=1.2,DROPS=70,YAW=-.74,TILT=-.24,$=i=>document.getElementById(i),d0=new T.Object3D(),h0={};
 let F={},cat,bot,squeeze,inside,drops,fly,S=null;const mouth=new T.Vector3(),LIP=new T.Vector3();
-Kit.start({id:'water',direct:true,bright:.97,title:'나물이 물먹이기',how:'나물이가 입을 벌리면 화면을 꾹 누르고, 물방울이 민트 띠에 차면 손을 떼세요. 키보드는 스페이스.',stages:[{name:'나물이',cat:N,room:Kit.ROOM.day,light:Kit.LIGHT.day}],center:[0,1.6,Z],music:{bpm:84,key:262},
+Kit.start({id:'water',direct:true,bright:.97,title:'고양이 물먹이기',how:'고양이가 입을 벌리면 화면을 꾹 누르고, 물방울이 민트 띠에 차면 손을 떼세요. 키보드는 스페이스.',stages:[{name:'고양이',cat:N,room:Kit.ROOM.day,light:Kit.LIGHT.day}],center:[0,1.6,Z],music:{bpm:84,key:262},
  goal:()=>S?`${Math.min(S.done+1,SIPS)} / ${SIPS} 모금`:'',
  // 고개를 든 옆모습. 입이 화면 가운데쯤 오고 몸은 이불에 푹 묻혀 있습니다
  view(w,h){const t=Math.tan(12*Math.PI/180),top=100,bt=70,ef=Math.max(200,h-top-bt),d=Math.max(4.9/2/t*h/ef,3.5/2/t/Kit.cam.aspect),vh=2*d*t,cy=.32+(top-bt)/2*vh/h;Kit.cam.position.set(0,cy+d*.1,d+.4);Kit.cam.lookAt(0,cy,0)},
@@ -33,7 +33,7 @@ Kit.start({id:'water',direct:true,bright:.97,title:'나물이 물먹이기',how:
   // 나비: 코 위에 앉습니다
   fly=new T.Group();sc.add(fly);for(const s of[-1,1]){const w=new T.Group();fly.add(w);const c=hex('#ffd46b'),e=hex('#ffb0c0');add(w,melt([E([s*.2,.09,0],[.19,.16,.045]),E([s*.15,-.1,0],[.14,.12,.045],{k:.06})],{step:.03,paint:(x,y)=>mix(e,c,ss(-.1,.06,y))}),clay(2,{vertexColors:true,bump:.2}))}add(fly,blob(.035,.15,.04,16,14),M('#8a5a3c'),0,0,.02);
   $('app').insertAdjacentHTML('beforeend','<svg id="sip" class="off" viewBox="0 0 96 122" aria-hidden="true"><defs><clipPath id="sc1"><path d="M48 8C60 34 84 50 84 78a36 36 0 0 1-72 0C12 50 36 34 48 8Z"/></clipPath></defs><path d="M48 8C60 34 84 50 84 78a36 36 0 0 1-72 0C12 50 36 34 48 8Z" fill="#fffaf2" stroke="#fff" stroke-width="9" stroke-linejoin="round"/><g clip-path="url(#sc1)"><rect id="wat" x="0" width="96" height="122" fill="#8fd3f7"/><rect id="okb" x="0" width="96" fill="#3ccf9b" opacity=".55"/><path id="okl" stroke="#1f9a72" stroke-width="3" stroke-dasharray="7 6"/></g><ellipse cx="31" cy="76" rx="6" ry="13" fill="#fff" opacity=".6" transform="rotate(14 31 76)"/></svg>')},
- enter(i,g){S={g,st:'wait',t:1,age:0,n:0,done:0,amt:0,lo:.5,hi:.8,p:0,acc:0,drops:[],bx:1.2,by:1.4,yaw:.72,pit:-.42,open:0,lick:0,shake:0,row:0,best:0,perfect:0,wet:0,puff:0,first:true};aim(0,.016);S.bx=mouth.x-.5;S.by=mouth.y+.62;if(g)say('나물이가 입을 벌릴 때까지 기다려요')},
+ enter(i,g){S={g,st:'wait',t:1,age:0,n:0,done:0,amt:0,lo:.5,hi:.8,p:0,acc:0,drops:[],bx:1.2,by:1.4,yaw:.72,pit:-.42,open:0,lick:0,shake:0,row:0,best:0,perfect:0,wet:0,puff:0,first:true};aim(0,.016);S.bx=mouth.x-.5;S.by=mouth.y+.62;if(g)say('고양이가 입을 벌릴 때까지 기다려요')},
  press(){if(S.st==='wait'||S.st==='gulp'||S.st==='look'){S.early=1}},
  release(g){if(S.st==='open'&&S.amt>.04)let_go(g)},
  idle(){},
@@ -41,7 +41,7 @@ Kit.start({id:'water',direct:true,bright:.97,title:'나물이 물먹이기',how:
   aim(1,dt);S.bx=ease(S.bx,mouth.x+(S.st==='open'?-.1:-.5),9,dt);S.by=ease(S.by,mouth.y+(S.st==='open'?.24:.62),9,dt);
   const on=PT.down&&!g.over&&(S.st==='open'||S.early>0);S.p=on?Math.min(.62,S.p+dt*3):Math.max(0,S.p-dt*6);if(on){S.acc+=dt*15;while(S.acc>1){S.acc--;emit(S.p)}}else S.acc=.8;
   move();fall(dt);gauge()},
- result(g,w){return{title:w?(S.perfect===SIPS?'한 방울도 안 흘렸다냥!':'나물이 배 빵빵'):'나물이가 삐졌어요',nums:[['완벽',S.perfect],['연속 완벽',S.best],['흘림',S.wet]],line:w?'인내심을 75 넘게 남기면 방울 셋!':'민트 띠에 닿으면 바로 손을 떼 보세요.'}}
+ result(g,w){return{title:w?(S.perfect===SIPS?'한 방울도 안 흘렸다냥!':'고양이 배 빵빵'):'고양이가 삐졌어요',nums:[['완벽',S.perfect],['연속 완벽',S.best],['흘림',S.wet]],line:w?'인내심을 75 넘게 남기면 방울 셋!':'민트 띠에 닿으면 바로 손을 떼 보세요.'}}
 });
 function to(st,t){S.st=st;S.t=t;S.age=0}
 // 한 모금의 흐름: 기다림(wait) → 입 벌림(open) → 꿀꺽(gulp) 또는 넘침(spill) → 다음. 가끔 나비를 봅니다(look)
