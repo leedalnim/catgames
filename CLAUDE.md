@@ -1,10 +1,10 @@
 # 캣게임즈 작업 안내
 
-고양이 웹 게임 모음. 빌드 도구 없이 HTML, CSS, JS만 쓰고 GitHub Pages에 그대로 올린다.
+고양이 웹 게임 모음. 빌드 도구 없이 HTML, CSS, JS만 쓰고 Cloudflare Pages(catgames.pages.dev)와 GitHub Pages에 그대로 올린다.
 
 ## 규칙
 
-- 달님에게 전할 때는 게임별 아티팩트나 파일을 따로 주지 않는다. 메인 페이지 주소(https://leedalnim.github.io/catgames/) 하나만 준다.
+- 달님에게 전할 때는 게임별 아티팩트나 파일을 따로 주지 않는다. 메인 페이지 주소(https://catgames.pages.dev) 하나만 준다. 예전 주소는 https://leedalnim.github.io/catgames/ 이다.
 - 답변과 화면 글자, 코드 주석은 한국어로 쓴다.
 - 게임 하나는 `games/<id>/` 폴더 하나로 끝낸다. 다른 게임 폴더의 파일을 불러오지 않는다.
 - 두 게임 이상이 실제로 같이 쓰게 된 것만 `shared/`로 옮긴다.
