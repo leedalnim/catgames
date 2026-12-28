@@ -13,6 +13,8 @@
 - 저장(localStorage) 이름은 `catgames:<id>`로 한다. 읽고 쓸 때 try/catch로 감싼다. 발톱깎기는 처음 쓰던 `claw-day-1`을 그대로 쓴다.
 - 폰(세로 390px)과 PC 둘 다 되어야 한다. 마우스와 터치를 모두 확인한다.
 
+- 새 게임의 `index.html`에는 미리보기 태그(`og:`)와 아이콘 태그도 넣는다. 카톡은 상대 경로 그림을 못 읽으므로 `og:image`만은 `https://catgames.pages.dev/`로 시작하는 전체 주소로 쓴다. 메인 그림(`shared/share.jpg`)과 아이콘은 `tools/share-image.py`로 굽는다.
+
 ## 분위기
 
 - 말랑, 몽글, 포근. 파스텔색, 점토와 펠트 느낌, 둥근 모양, 글꼴은 Jua.

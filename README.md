@@ -30,7 +30,7 @@ shared/             여러 게임이 같이 쓰는 것
   kit.css           게임 화면 배치
   ui.css, ui/       메인과 게임이 같이 쓰는 점토 단추, 아이콘, 점토판
   clay.js           미리 구운 점토 무늬
-  icon.svg
+  share.jpg, icon-*.png   카톡 미리보기 그림과 아이콘
   vendor/           외부 라이브러리 (three.js r128)
 ```
 
