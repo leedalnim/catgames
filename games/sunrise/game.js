@@ -35,7 +35,8 @@ const has=i=>S.done.includes(i);
 
 /* ---------- 장면 ---------- */
 let R;
-try{R=new T.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){$('go').textContent='이 기기에서는 3D를 켤 수 없어요';throw e}
+try{R=new T.WebGLRenderer({canvas:$('view'),antialias:true})}catch(e){/* 3D를 못 켜는 기기: 불러오는 화면에 갇히지 않게 알려 주고 돌아갈 길을 준다 */
+ $('load').querySelector('i').remove();$('load').querySelector('p').textContent='이 브라우저에서는 섬을 그릴 수 없어요';const b=document.createElement('button');b.textContent='목록으로';b.style.cssText='font:20px Jua,sans-serif;padding:10px 24px;border-radius:18px;background:#5b4565;color:#fff';b.onclick=()=>{try{if(parent!==window&&parent.closeGame)return parent.closeGame()}catch(e){}location.href='../../index.html'};$('load').append(b);throw e}
 R.setPixelRatio(min(devicePixelRatio||1,1.75));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,900);scene.fog=new T.Fog(0xffffff,24,190);
 const hemi=new T.HemisphereLight(0xffffff,0x8a7fb0,.8),sunL=new T.DirectionalLight(0xffffff,1);
