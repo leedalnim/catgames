@@ -184,6 +184,8 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 .main{padding:9px 22px 10px;min-height:48px}#nick{min-height:48px;padding:7px 14px 8px}#book,#purse{min-height:44px;padding:5px 14px 6px}#snd{padding:4px 13px 5px}
 #home{position:absolute;left:14px;top:14px;font-size:15px;min-height:44px;padding:5px 14px 6px;rotate:-2deg;--t:var(--t-ink3);--k:var(--c-ink3);color:#fff;text-shadow:0 2px 1px #2b1a2e66}
 #intro h1{margin-top:38px;font-size:clamp(44px,13.4vw,80px)}@media(min-width:700px){#intro h1{margin-top:0}}
+/* 폰에서 닉네임을 쓰는 동안은 자리가 좁으니 제목과 색 단추를 잠깐 숨겨 고양이를 보여 준다 */
+@media(max-height:560px){#intro:has(#nick:focus) :is(h1,.pick){visibility:hidden}}
 #nickno{margin:0 auto 10px;width:max-content;background:#170f1cad;color:#fff;border-radius:19px 16px 20px 15px/17px 20px 15px 19px;padding:8px 16px 9px;font-size:16px}
 /* 다른 고양이에게 건네는 인사 */
 #hud #hey{right:14px;bottom:136px;width:min(94vw,340px);display:grid;grid-template-columns:1fr 1fr;gap:9px 8px}#hud #hey button{color:var(--ink);min-height:46px;padding:5px 8px 7px;font-size:16px}
