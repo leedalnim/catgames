@@ -1,6 +1,6 @@
 /* 다른 고양이 만나기. 중계(relay/worker.js)에 이어지면 같은 섬의 고양이가 보이고, 안 되면 아무 말 없이 혼자 하기로 이어집니다
    화면 글에는 사람 수나 연결 상태를 쓰지 않습니다. 중계 주소는 아래 RELAY 하나만 바꾸면 됩니다 */
-const RELAY=location.hostname=='localhost'?'ws://localhost:8787/meet':'';
+const RELAY=location.hostname=='localhost'?'ws://localhost:8787/meet':'wss://catgames-meet.madelife.workers.dev/meet';
 /* 인사. 앞의 둘은 몸짓, 나머지는 덕담. 차례가 중계에 그대로 전해지니 중간에 끼워 넣지 않는다(최대 8개) */
 const HEY=[['손 흔들기'],['세배하기'],['새해 복 많이 받아요'],['올해도 건강해요'],['좋은 일만 가득해요'],['바라는 일 다 이뤄져요'],['만나서 반가워요'],['고마워요']];
 const Meet=(()=>{
