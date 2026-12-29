@@ -172,15 +172,18 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 #purse{top:122px}#snd{top:172px}
 /* 왼쪽 아래는 걷는 자리라 비워 둔다. 그만두기는 소리 아래, 폴짝은 늘 오른쪽 구석, 하기 단추는 그 옆 */
 #quit{left:auto;right:14px;top:220px;bottom:auto}#jump{right:20px}#act{right:104px}#hud:has(#jump[hidden]) #act{right:20px}
-#gauge{height:30px;bottom:122px;overflow:visible;--t:var(--t-trough);--k:var(--c-trough);--b:15px}#gauge i{top:6px;bottom:6px;border-radius:10px 8px 11px 9px;background:linear-gradient(#fff2b4,#ffc64a 45%,#e8962c);box-shadow:inset 0 2px 1px #fffb,0 0 10px #ffd27a99}#gauge b{top:-3px;bottom:-3px;width:26px;margin-left:-13px;border-radius:50%;background:var(--t-cream) center/118% 112% no-repeat}
+#gauge{height:30px;bottom:134px;overflow:visible;--t:var(--t-trough);--k:var(--c-trough);--b:15px}#gauge i{top:6px;bottom:6px;border-radius:10px 8px 11px 9px;background:linear-gradient(#fff2b4,#ffc64a 45%,#e8962c);box-shadow:inset 0 2px 1px #fffb,0 0 10px #ffd27a99}#gauge b{top:-3px;bottom:-3px;width:26px;margin-left:-13px;border-radius:50%;background:var(--t-cream) center/118% 112% no-repeat}
 /* 안내 글: 버튼이 아니므로 반투명 검정 */
 #hud #tip,#hud #guide{border:0;border-image:none;background:#170f1cad;color:#fff;text-shadow:none;rotate:none;border-radius:19px 16px 20px 15px/17px 20px 15px 19px;will-change:auto}#hud :is(#tip,#guide)::after{display:none}
-#hud #tip{padding:9px 16px 10px;font-size:16px;line-height:1.45}#hud #guide{top:68px;padding:5px 13px 6px 9px}
+#hud #tip{bottom:174px;padding:9px 16px 10px;font-size:16px;line-height:1.45}#hud #guide{top:68px;padding:5px 13px 6px 9px}
 #hud #got{--b:19px;width:max-content;max-width:78vw;padding:8px 22px 10px;top:max(190px,27%)}#hud #got b{font-size:23px;line-height:1.25}#hud #got span{font-size:15px}
 /* 판 */
 #sheet{border:28px solid #0000;border-image:var(--t-cream) 74/35px/4px stretch;border-radius:0;background:var(--grain),var(--c-cream);background-clip:padding-box;padding:0 3px 4px;max-height:94%;color:var(--ink)}
 .chips{gap:12px 10px;margin-bottom:16px}:is(.chips,#hey) button{min-height:46px}.mon{gap:11px 9px;margin-bottom:16px}.mon button{min-height:60px;padding:7px 6px 8px}.mon .on b{color:#a3221d}
-.own input{min-height:50px}.pick{gap:9px 8px}.pick button{min-height:44px;padding:5px 10px 6px;font-size:17px}
+.own input{min-height:50px}.chips button[aria-pressed=true]{--t:var(--t-gold2);--k:var(--c-gold2);background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat}
+/* 판이 길어도 묶는 단추는 늘 보이게 바닥에 붙인다 */
+.foot{position:sticky;bottom:-4px;z-index:2;margin-top:12px;padding:6px 0 4px;background:var(--c-cream)}.foot .main:disabled{opacity:.55}.no{animation:no .35s}@keyframes no{25%{translate:-6px}75%{translate:6px}}
+.pick{gap:9px 8px}.pick button{min-height:44px;padding:5px 10px 6px;font-size:17px}
 #list{display:grid;gap:10px;margin-bottom:14px}#list button{padding:9px 14px 10px}
 .fort div{border-top:4px dotted #e6c497}.fort{gap:12px}
 .main{padding:9px 22px 10px;min-height:48px}#nick{min-height:48px;padding:7px 14px 8px}#book,#purse{min-height:44px;padding:5px 14px 6px}#snd{padding:4px 13px 5px}
@@ -191,6 +194,9 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 #nickno{margin:0 auto 10px;width:max-content;background:#170f1cad;color:#fff;border-radius:19px 16px 20px 15px/17px 20px 15px 19px;padding:8px 16px 9px;font-size:16px}
 /* 다른 고양이에게 건네는 인사 */
 #hud #hey{right:14px;bottom:136px;width:min(94vw,340px);display:grid;grid-template-columns:1fr 1fr;gap:9px 8px}#hud #hey button{color:var(--ink);min-height:46px;padding:5px 8px 7px;font-size:16px}
+@media(max-height:600px){#hud #hey{bottom:128px;gap:6px 8px}}
+/* 폰을 눕히면 세로가 짧으니 지도 왼쪽으로 옮기고, 안내 글과 막대는 바닥 가운데로 내린다 */
+@media(max-height:430px){#quit{top:14px;right:132px}#hud #tip{bottom:58px;max-width:min(50vw,420px)}#hud #gauge{bottom:16px;width:min(44vw,320px)}#hud #got{top:14px}#hud #hey{bottom:16px;right:216px}}
 /* 제목 */
 #intro h1 i{display:inline-block;font-style:normal;rotate:var(--r);translate:0 var(--y);white-space:pre}
 #intro h1{color:#fff;letter-spacing:.01em;-webkit-text-stroke:.19em #c9697f;paint-order:stroke fill;text-shadow:none;line-height:1.05;padding:6px 14px 16px;filter:url(#titleClay) drop-shadow(0 8px 8px #5b3f4750)}
