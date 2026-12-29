@@ -14,9 +14,10 @@ const { chromium } = require('playwright'), fs = require('fs'), [, , JUA, OUT] =
       window.requestAnimationFrame = () => 0; S.cat = cat; dress(); for (const i of ['home', 'pick']) $(i).remove(); document.querySelector('.start').remove(); $('vig').style.opacity = .5;
       if (!title) $('intro').hidden = true; else { const h = document.querySelector('#intro h1'); h.style.cssText = 'font-size:132px;margin:0'; $('intro').style.cssText = 'padding-top:22px;justify-content:flex-start'; }
       for (let i = 0; i < 40; i++) step(1 / 30);
+      window.step = () => {}; /* 남아 있던 한 프레임이 카메라를 되돌리지 않게 */
       nameS.visible = false; flakes.material.size = .3; for (const f of flies) f.visible = false;
       const y = H(0, 47);
-      if (title) { P.x = 0; cam.fov = 33; cam.position.set(1, y + 2.4, 60); cam.lookAt(0, y + 4.1, 44); }
+      if (title) { P.x = 0; cam.fov = 33; cam.position.set(1, y + 2.4, 60); cam.lookAt(0, y + 3.6, 44); }
       else { cam.fov = 43; cam.position.set(.7, y + 1.45, 51.9); cam.lookAt(.12, y + 1.75, 47); }
       cam.updateProjectionMatrix(); R.shadowMap.needsUpdate = true; R.render(scene, cam);
     }, [name, title, cat]);

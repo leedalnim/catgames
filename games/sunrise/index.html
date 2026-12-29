@@ -9,7 +9,7 @@
 <meta property="og:title" content="첫해 뜨기 전에">
 <meta property="og:description" content="눈 덮인 섬을 걸으며 여섯 가지 복을 짓고, 산꼭대기에서 첫해를 맞는 새해 개운 산책">
 <meta property="og:url" content="https://catgames.pages.dev/games/sunrise/">
-<meta property="og:image" content="https://catgames.pages.dev/games/sunrise/share.jpg">
+<meta property="og:image" content="https://catgames.pages.dev/games/sunrise/share.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -76,11 +76,14 @@ const CLAY={};{
 .pick button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--gold)}
 </style>
 <canvas id="view" aria-label="눈 덮인 섬을 돌아다니는 3D 게임 화면"></canvas><div id="vig"></div>
+<!-- 메인 제목과 같은 점토 글씨 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="titleClay" x="-4%" y="-25%" width="108%" height="165%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 1.7 0 0 -.7" result="L"/><feFlood flood-color="#a9536b"/><feComposite in2="s" operator="in" result="e"/><feOffset in="e" dy="2" result="e1"/><feOffset in="e" dy="4" result="e2"/><feOffset in="e" dy="6" result="e3"/><feGaussianBlur in="s" stdDeviation="2.4" result="bh"/><feComposite in="bh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="bn"/><feDiffuseLighting in="bn" surfaceScale="5" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="bl"><feFuncR type="linear" slope=".42" intercept=".58"/><feFuncG type="linear" slope=".6" intercept=".4"/><feFuncB type="linear" slope=".55" intercept=".45"/></feComponentTransfer><feFlood flood-color="#dd7890"/><feBlend in2="bl" mode="multiply"/><feComposite in2="s" operator="in" result="base"/><feOffset in="L" dx="1.2" dy="2.6"/><feGaussianBlur stdDeviation="1.3" result="lo"/><feFlood flood-color="#8f3a54" flood-opacity=".75"/><feComposite in2="lo" operator="in"/><feComposite in2="s" operator="in" result="sh"/><feGaussianBlur in="L" stdDeviation="2.6" result="lh"/><feComposite in="lh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="ln"/><feDiffuseLighting in="ln" surfaceScale="6" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="ll"><feFuncR type="linear" slope=".28" intercept=".72"/><feFuncG type="linear" slope=".5" intercept=".5"/><feFuncB type="linear" slope=".48" intercept=".52"/></feComponentTransfer><feFlood flood-color="#fff1e2"/><feBlend in2="ll" mode="multiply"/><feComposite in2="L" operator="in" result="top"/><feSpecularLighting in="ln" surfaceScale="5" specularConstant=".45" specularExponent="16" lighting-color="#fff"><feDistantLight azimuth="235" elevation="50"/></feSpecularLighting><feComposite in2="L" operator="in" result="hi"/><feMerge><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="base"/><feMergeNode in="sh"/><feMergeNode in="top"/><feMergeNode in="hi"/></feMerge></filter></defs></svg>
 <section id="intro">
   <button id="home">목록으로</button>
   <div><h1 aria-label="첫해 뜨기 전에"><i style="--r:-4deg;--y:3px">첫</i><i style="--r:3deg;--y:-4px">해</i><i> </i><i style="--r:-2deg;--y:3px">뜨</i><i style="--r:3deg;--y:-3px">기</i><i> </i><i style="--r:-3deg;--y:4px">전</i><i style="--r:4deg;--y:-2px">에</i></h1></div>
   <div>
     <div class="pick" id="pick"><button data-c="kong" aria-pressed="true">까망</button><button data-c="tang" aria-pressed="false">고등어</button><button data-c="cheese" aria-pressed="false">치즈</button><button data-c="white" aria-pressed="false">하양</button><button data-c="calico" aria-pressed="false">삼색이</button><button data-c="cow" aria-pressed="false">젖소</button></div>
+    <p id="nickno" hidden>다른 닉네임으로 지어 주세요</p>
     <div class="start"><input id="nick" maxlength="8" autocomplete="off" placeholder="닉네임 (8자)" aria-label="닉네임, 8자까지"><button class="main" id="go" disabled>만드는 중</button></div>
   </div>
 </section>
@@ -130,7 +133,7 @@ const CLAY={};{
 #sheet h2{font-size:30px;margin-bottom:6px}
 #sheet p{margin:0 0 14px}
 .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.chips button{background:#fff;border-radius:12px;padding:8px;border:1.5px solid #e7cfae}
+:is(.chips,#hey) button{background:#fff;border-radius:12px;padding:8px;border:1.5px solid #e7cfae}
 .own{display:flex;gap:8px}.own input{flex:1;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid #e7cfae;background:#fff;color:var(--ink)}
 .own button,.ghost{background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px}
 #list button{display:block;width:100%;text-align:left;background:none;border-top:1px solid #e7cfae;padding:10px 0;font-size:15px}
@@ -143,22 +146,22 @@ const CLAY={};{
 </style>
 <style>
 /* 점토 입히기 */
-.main,#home,#book,#purse,#guide,#snd,#quit,#tip,#got,.pick button,.chips button,.mon button,.mon .on,.own button,.ghost,#list button,.seal,#nick,.own input,#gauge{position:relative;border:1px solid #0000;border-radius:24px;background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;box-shadow:none;will-change:transform;border-image:var(--t) 74 fill/var(--b,21px)/3px stretch;-webkit-tap-highlight-color:transparent}
+.main,#home,#book,#purse,#guide,#snd,#quit,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.mon .on,.own button,.ghost,#list button,.seal,#nick,.own input,#gauge{position:relative;border:1px solid #0000;border-radius:24px;background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;box-shadow:none;will-change:transform;border-image:var(--t) 74 fill/var(--b,21px)/3px stretch;-webkit-tap-highlight-color:transparent}
 #intro>#home,#hud>#book,#hud>#purse,#hud>#guide,#hud>#snd,#hud>#quit,#hud>#tip,#hud>#got,#hud>#gauge{position:absolute}
-.main,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,.chips button,.mon button,.ghost,#list button,.seal,#act,#jump{--g:1}
-:is(.main,#home,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,.chips button,.mon button,.own button,.ghost,#list button,.seal,#act,#jump)::after{content:"";position:absolute;inset:3px;border-radius:22px;background:var(--grain);pointer-events:none}
+.main,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.ghost,#list button,.seal,#act,#jump{--g:1}
+:is(.main,#home,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.own button,.ghost,#list button,.seal,#act,#jump)::after{content:"";position:absolute;inset:3px;border-radius:22px;background:var(--grain);pointer-events:none}
 .main,#book{--t:var(--t-red);--k:var(--c-red)}.seal{--t:var(--t-red2);--k:var(--c-red2);--b:26px}
 #purse,#got{--t:var(--t-gold);--k:var(--c-gold)}
 #tip{--t:var(--t-cream);--k:var(--c-cream);--b:28px}#got{--b:34px}
 .pick button,#quit,.ghost,.own button{--t:var(--t-ink);--k:var(--c-ink)}#guide,.pick button:nth-child(3n+2){--t:var(--t-ink2);--k:var(--c-ink2)}#snd,.pick button:nth-child(3n){--t:var(--t-ink3);--k:var(--c-ink3)}
-.chips button,.mon button,#list button{--t:var(--t-white);--k:var(--c-white)}.chips button:nth-child(3n+2),.mon button:nth-child(even),#list button:nth-child(even){--t:var(--t-white2);--k:var(--c-white2)}
+:is(.chips,#hey) button,.mon button,#list button{--t:var(--t-white);--k:var(--c-white)}:is(.chips,#hey) button:nth-child(3n+2),.mon button:nth-child(even),#list button:nth-child(even){--t:var(--t-white2);--k:var(--c-white2)}
 .pick button[aria-pressed=true]{--t:var(--t-gold2);--k:var(--c-gold2);background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;color:var(--ink);border-color:#0000}
 .mon button.on{--t:var(--t-gold);--k:var(--c-gold)}.mon button.on:nth-child(even){--t:var(--t-gold2);--k:var(--c-gold2)}
 #nick,.own input{--t:var(--t-dent);--k:var(--c-dent)}
 .main,#book,#guide,#snd,#quit,.pick button,.ghost,.own button,.seal,#act,#jump{text-shadow:0 2px 1px #2b1a2e66}
-.pick button[aria-pressed=true]{text-shadow:0 1px 0 #fff9}#purse,#got b,.chips button,.mon button,#list button{text-shadow:0 1px 0 #fffb}
+.pick button[aria-pressed=true]{text-shadow:0 1px 0 #fff9}#purse,#got b,:is(.chips,#hey) button,.mon button,#list button{text-shadow:0 1px 0 #fffb}
 /* 삐뚤빼뚤 */
-.pick button,.chips button,.mon button{rotate:-1.6deg}:is(.pick,.chips,.mon) button:nth-child(2n){rotate:1.4deg}:is(.pick,.chips,.mon) button:nth-child(3n){rotate:-.7deg;translate:0 2px}:is(.pick,.chips,.mon) button:nth-child(5n){rotate:2.2deg;translate:0 -2px}
+.pick button,:is(.chips,#hey) button,.mon button{rotate:-1.6deg}:is(.pick,.chips,.mon,#hey) button:nth-child(2n){rotate:1.4deg}:is(.pick,.chips,.mon,#hey) button:nth-child(3n){rotate:-.7deg;translate:0 2px}:is(.pick,.chips,.mon,#hey) button:nth-child(5n){rotate:2.2deg;translate:0 -2px}
 #go{rotate:1.8deg}#nick{rotate:-.8deg}#book{rotate:-2deg}#purse{rotate:1.8deg}#guide{rotate:.8deg}#snd{rotate:-1.6deg}#quit{rotate:-2deg}#tip{rotate:-.6deg}.seal{rotate:5deg}#list button:nth-child(2n){rotate:.5deg}#list button:nth-child(2n+1){rotate:-.5deg}
 button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:active,#act:active{scale:.95 .88;transform:none}
 /* 동그란 버튼 */
@@ -174,22 +177,25 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 #hud #got{--b:19px;width:max-content;max-width:78vw;padding:8px 22px 10px;top:max(190px,27%)}#hud #got b{font-size:23px;line-height:1.25}#hud #got span{font-size:15px}
 /* 판 */
 #sheet{border:28px solid #0000;border-image:var(--t-cream) 74/35px/4px stretch;border-radius:0;background:var(--grain),var(--c-cream);background-clip:padding-box;padding:0 3px 4px;max-height:94%;color:var(--ink)}
-.chips{gap:12px 10px;margin-bottom:16px}.chips button{min-height:46px}.mon{gap:11px 9px;margin-bottom:16px}.mon button{min-height:60px;padding:7px 6px 8px}.mon .on b{color:#a3221d}
+.chips{gap:12px 10px;margin-bottom:16px}:is(.chips,#hey) button{min-height:46px}.mon{gap:11px 9px;margin-bottom:16px}.mon button{min-height:60px;padding:7px 6px 8px}.mon .on b{color:#a3221d}
 .own input{min-height:50px}.pick{gap:9px 8px}.pick button{min-height:44px;padding:5px 10px 6px;font-size:17px}
 #list{display:grid;gap:10px;margin-bottom:14px}#list button{padding:9px 14px 10px}
 .fort div{border-top:4px dotted #e6c497}.fort{gap:12px}
 .main{padding:9px 22px 10px;min-height:48px}#nick{min-height:48px;padding:7px 14px 8px}#book,#purse{min-height:44px;padding:5px 14px 6px}#snd{padding:4px 13px 5px}
 #home{position:absolute;left:14px;top:14px;font-size:15px;min-height:44px;padding:5px 14px 6px;rotate:-2deg;--t:var(--t-ink3);--k:var(--c-ink3);color:#fff;text-shadow:0 2px 1px #2b1a2e66}
-#intro h1{margin-top:38px;font-size:clamp(44px,13.4vw,80px)}
+#intro h1{margin-top:38px;font-size:clamp(44px,13.4vw,80px)}@media(min-width:700px){#intro h1{margin-top:0}}
+#nickno{margin:0 auto 10px;width:max-content;background:#170f1cad;color:#fff;border-radius:19px 16px 20px 15px/17px 20px 15px 19px;padding:8px 16px 9px;font-size:16px}
+/* 다른 고양이에게 건네는 인사 */
+#hud #hey{right:14px;bottom:136px;width:min(94vw,340px);display:grid;grid-template-columns:1fr 1fr;gap:9px 8px}#hud #hey button{color:var(--ink);min-height:46px;padding:5px 8px 7px;font-size:16px}
 /* 제목 */
 #intro h1 i{display:inline-block;font-style:normal;rotate:var(--r);translate:0 var(--y);white-space:pre}
-#intro h1{font-size:clamp(46px,14.5vw,82px);color:#fffaf0;letter-spacing:.01em;-webkit-text-stroke:.17em #b3271f;paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 3px 0 #7d1a1c) drop-shadow(0 5px 6px #2b1a2e66)}
+#intro h1{color:#fff;letter-spacing:.01em;-webkit-text-stroke:.19em #c9697f;paint-order:stroke fill;text-shadow:none;line-height:1.05;padding:6px 14px 16px;filter:url(#titleClay) drop-shadow(0 8px 8px #5b3f4750)}
 </style>
 <div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 /* 불러오는 화면을 먼저 보여 준 뒤에 무거운 일을 시작합니다 */
-requestAnimationFrame(()=>setTimeout(()=>{for(const src of['../../shared/vendor/three-r128.min.js','game.js']){const e=document.createElement('script');e.src=src;e.async=false;document.body.append(e)}}));
+requestAnimationFrame(()=>setTimeout(()=>{for(const src of['../../shared/vendor/three-r128.min.js','nick.js','game.js','meet.js']){const e=document.createElement('script');e.src=src;e.async=false;document.body.append(e)}}));
 </script>
 </body>
 </html>

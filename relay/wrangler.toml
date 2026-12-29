@@ -1,0 +1,13 @@
+# 클라우드플레어에 중계를 켜는 설정입니다. 저장소를 연결하면 깃허브에 올릴 때마다 저절로 갱신됩니다
+name = "catgames-meet"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "SEA"
+class_name = "Sea"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sea"]

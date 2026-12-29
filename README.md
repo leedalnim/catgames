@@ -26,7 +26,7 @@ games/
     cover.jpg       첫 화면 표지 (4:3)
   water/            index.html, game.js, cover.jpg
   dig/              index.html, game.js, cover.jpg
-  sunrise/          index.html, game.js, cover.jpg, share.jpg (카톡 미리보기)
+  sunrise/          index.html, game.js, meet.js (다른 고양이 만나기), nick.js (닉네임 거르기), cover.jpg, share.jpg (카톡 미리보기)
 shared/             여러 게임이 같이 쓰는 것
   kit.js            화면 틀, 단계 해금, 인내심, 소리, 점토 재질, 고양이 네 마리
   kit.css           게임 화면 배치
@@ -52,3 +52,7 @@ npx serve
 ```
 
 `index.html`을 바로 더블클릭해도 열립니다.
+
+## 중계 (`relay/`)
+
+'첫해 뜨기 전에'에서 같은 섬의 고양이를 서로 보여 주는 작은 프로그램입니다. 사이트(Pages)와 따로 클라우드플레어 Workers에 `catgames-meet`라는 이름으로 올라갑니다. 저장소를 가져올 때 루트 디렉터리는 `/relay`, 배포 명령은 `npx wrangler deploy`입니다. 올라간 주소를 `games/sunrise/meet.js`의 `RELAY`에 적습니다. 비어 있거나 중계가 멈추면 게임은 혼자 하기로 이어집니다. 기록은 남기지 않습니다.
