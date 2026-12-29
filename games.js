@@ -6,6 +6,13 @@
    color 카드 단추 색 (pink, mint, milk, blue, yellow) */
 window.GAMES = [
   {
+    id: 'sunrise',
+    name: '첫해 뜨기 전에',
+    line: '눈 덮인 섬을 걸으며 새해 복 짓기',
+    cover: 'cover.jpg',
+    color: 'yellow',
+  },
+  {
     id: 'claw',
     name: '고양이 발톱깎기',
     line: '조는 고양이 눈치 보며, 박자 맞춰 싹둑',
