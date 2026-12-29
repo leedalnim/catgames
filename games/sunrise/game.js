@@ -374,7 +374,7 @@ const begin={
 };
 function nextStone(){const k=1.15-Q.n*.16;Q.k=k;Q.m=add(tower,'ico',stoneC[Q.n%3],0,Q.y+3,0,k,k*.42,k*.85);Q.m.rotation.y=Q.n*1.7;Q.s='swing'}
 function act(){if(busy)return;if(mode=='walk'){if(!near)return;if(near.cat){Meet.act();return}if(near.pet!=null){near.pet=1.2;tip(SAY[Math.floor(random()*SAY.length)].replace('매애.',`매애. ${nk()}님,`));pluck(6,.1);pluck(8,.1,.1);burst(near.position.x,near.position.y+2,near.position.z,8,[0xff9aa0,0xffd27a]);return}
-  if(near.id=='top'){S.done.length==6?sunrise():tip(`아직 어두워요. ${6-S.done.length}가지가 남았어요`);return}
+  if(near.id=='top'){S.done.length==6?sunrise():tip(`해가 아직 자고 있어요. ${6-S.done.length}가지 복을 더 지으면 떠올라요`);return}
   mode=near.id;$('quit').hidden=false;$('jump').hidden=mode!='yard';stickEnd();begin[near.id]();return}
  if(mode=='stone'&&Q.s=='swing'){Q.s='drop';Q.v=0}
  if(mode=='kite'&&Q.s=='cut'){Q.s='gone';Q.t=0;string.visible=false;tone(1400,.08,'square',.06);tip(`‘${Q.w}’, 잘 가!`,3)}}
