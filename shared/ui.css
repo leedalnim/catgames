@@ -11,7 +11,7 @@
 .dot{border-radius:50%;--b:url(ui/dot-milk.webp);border:0;border-image:none;background:var(--b) center/100% 100% no-repeat;display:grid;place-items:center;padding:0}
 .dot.mint{--b:url(ui/dot-mint.webp)}
 .ic{display:inline-block;flex:none;width:36px;height:36px;background:var(--i) center/contain no-repeat;filter:drop-shadow(0 2px 1px #5b3f4738)}
-.ic-play{--i:url(ui/ic-play.webp)}.ic-redo{--i:url(ui/ic-redo.webp)}.ic-on{--i:url(ui/ic-on.webp)}.ic-off{--i:url(ui/ic-off.webp)}.ic-cat{--i:url(ui/ic-cat.webp)}.ic-paw{--i:url(ui/ic-paw.webp)}.ic-pause{--i:url(ui/ic-pause.webp)}.ic-churu{--i:url(ui/ic-churu.webp)}
+.ic-play{--i:url(ui/ic-play.webp)}.ic-redo{--i:url(ui/ic-redo.webp)}.ic-on{--i:url(ui/ic-on.webp)}.ic-off{--i:url(ui/ic-off.webp)}.ic-share{--i:url(ui/ic-share.webp)}.ic-cat{--i:url(ui/ic-cat.webp)}.ic-paw{--i:url(ui/ic-paw.webp)}.ic-pause{--i:url(ui/ic-pause.webp)}.ic-churu{--i:url(ui/ic-churu.webp)}
 /* 손으로 빚은 점토판 */
 .quilt{background:var(--cream) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='21' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='4' diffuseConstant='1' lighting-color='white'><feDistantLight azimuth='235' elevation='32'/></feDiffuseLighting></filter><rect width='300' height='300' filter='url(%23n)'/></svg>") 0 0/300px 300px;background-blend-mode:soft-light;box-shadow:inset 0 5px 9px #fff,inset 0 -9px 16px #e6c4ae80,0 14px 30px #5b3f4745}
 .quilt{border-radius:48px;position:relative}

@@ -420,7 +420,10 @@ $('act').addEventListener('pointerdown',e=>{e.preventDefault();try{$('act').setP
 $('act').addEventListener('click',e=>{if(e.detail===0){press();release()}});
 const hop=()=>{if(!P.air&&!busy&&(mode=='walk'||mode=='yard')){P.vy=8.2;P.air=true;Meet.jump();tone(420,.12,'sine',.07);tone(620,.12,'sine',.06,.06)}};$('jump').onpointerdown=hop;
 $('quit').onclick=()=>{const m=mode,old=Q.old;leave();if(m=='tie'){S.wish=old;drawWish();wishC.forEach(o=>o.g.scale.y=1)}tip('언제든 다시 와요',2)};const leaveGame=()=>{try{if(parent!==window&&parent.closeGame)return parent.closeGame()}catch(e){}location.href='../../index.html'};$('home').onclick=leaveGame;
-$('purse').onclick=()=>{if(mode=='walk'||mode=='yard')months()};$('book').onclick=()=>{if(mode=='walk'||mode=='yard')notebook()};$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'소리 꺼짐':'소리 켜짐'};
+$('purse').onclick=()=>{if(mode=='walk'||mode=='yard')months()};$('book').onclick=()=>{if(mode=='walk'||mode=='yard')notebook()};$('snd').onclick=()=>{mute=!mute;$('snd').classList.toggle('off',mute);$('snd').setAttribute('aria-label',mute?'소리 켜기':'소리 끄기')};new Image().src='../../shared/ui/ic-off.webp';
+/* 공유: 폰은 공유 창(카톡 등), PC는 링크 복사. 게임 주소를 보내야 이 게임 그림이 미리보기로 뜬다 */
+let noteT;const note=t=>{const n=$('note');n.textContent=t;n.hidden=false;clearTimeout(noteT);noteT=setTimeout(()=>n.hidden=true,2600)};
+for(const b of document.querySelectorAll('.share'))b.onclick=async()=>{const url='https://catgames.pages.dev/games/sunrise/';if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'첫해 뜨기 전에',text:'눈 덮인 섬을 걸으며 새해 복 짓기',url});return}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);note('링크를 복사했어요. 붙여 넣어 보내세요')}catch(e){note(url)}};
 $('shade').onclick=e=>{if(e.target==$('shade')&&mode=='walk')shut()};
 addEventListener('contextmenu',e=>{if(e.target.tagName!='INPUT')e.preventDefault()});
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.code]=1;if(e.code=='Escape'&&busy&&mode=='walk')shut();if(busy||mode=='intro')return;if(e.code.startsWith('Arrow')||e.code=='Space')e.preventDefault();if(e.repeat)return;if(e.code=='KeyE'||e.code=='Enter'&&e.target.tagName!='BUTTON'||e.code=='Space'&&mode!='walk'&&mode!='yard')press();else if(e.code=='Space')hop()});

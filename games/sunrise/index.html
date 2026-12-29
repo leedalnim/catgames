@@ -80,6 +80,7 @@ const CLAY={};{
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="titleClay" x="-4%" y="-25%" width="108%" height="165%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="12" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 1.7 0 0 -.7" result="L"/><feFlood flood-color="#a9536b"/><feComposite in2="s" operator="in" result="e"/><feOffset in="e" dy="2" result="e1"/><feOffset in="e" dy="4" result="e2"/><feOffset in="e" dy="6" result="e3"/><feGaussianBlur in="s" stdDeviation="2.4" result="bh"/><feComposite in="bh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="bn"/><feDiffuseLighting in="bn" surfaceScale="5" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="bl"><feFuncR type="linear" slope=".42" intercept=".58"/><feFuncG type="linear" slope=".6" intercept=".4"/><feFuncB type="linear" slope=".55" intercept=".45"/></feComponentTransfer><feFlood flood-color="#dd7890"/><feBlend in2="bl" mode="multiply"/><feComposite in2="s" operator="in" result="base"/><feOffset in="L" dx="1.2" dy="2.6"/><feGaussianBlur stdDeviation="1.3" result="lo"/><feFlood flood-color="#8f3a54" flood-opacity=".75"/><feComposite in2="lo" operator="in"/><feComposite in2="s" operator="in" result="sh"/><feGaussianBlur in="L" stdDeviation="2.6" result="lh"/><feComposite in="lh" in2="n" operator="arithmetic" k2=".84" k3=".2" result="ln"/><feDiffuseLighting in="ln" surfaceScale="6" diffuseConstant="1.22" lighting-color="#fff"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting><feComponentTransfer result="ll"><feFuncR type="linear" slope=".28" intercept=".72"/><feFuncG type="linear" slope=".5" intercept=".5"/><feFuncB type="linear" slope=".48" intercept=".52"/></feComponentTransfer><feFlood flood-color="#fff1e2"/><feBlend in2="ll" mode="multiply"/><feComposite in2="L" operator="in" result="top"/><feSpecularLighting in="ln" surfaceScale="5" specularConstant=".45" specularExponent="16" lighting-color="#fff"><feDistantLight azimuth="235" elevation="50"/></feSpecularLighting><feComposite in2="L" operator="in" result="hi"/><feMerge><feMergeNode in="e3"/><feMergeNode in="e2"/><feMergeNode in="e1"/><feMergeNode in="base"/><feMergeNode in="sh"/><feMergeNode in="top"/><feMergeNode in="hi"/></feMerge></filter></defs></svg>
 <section id="intro">
   <button id="home">목록으로</button>
+  <button class="pic share" aria-label="공유하기"><i></i></button>
   <div><h1 aria-label="첫해 뜨기 전에"><i style="--r:-4deg;--y:3px">첫</i><i style="--r:3deg;--y:-4px">해</i><i> </i><i style="--r:-2deg;--y:3px">뜨</i><i style="--r:3deg;--y:-3px">기</i><i> </i><i style="--r:-3deg;--y:4px">전</i><i style="--r:4deg;--y:-2px">에</i></h1></div>
   <div>
     <div class="pick" id="pick"><button data-c="kong" aria-pressed="true">까망</button><button data-c="tang" aria-pressed="false">고등어</button><button data-c="cheese" aria-pressed="false">치즈</button><button data-c="white" aria-pressed="false">하양</button><button data-c="calico" aria-pressed="false">삼색이</button><button data-c="cow" aria-pressed="false">젖소</button></div>
@@ -100,7 +101,6 @@ const CLAY={};{
 #got b{display:block;font:36px/1.15 Jua,sans-serif;color:#a3221d}#got span{font-size:17px}
 @keyframes pop{from{transform:translateX(-50%) scale(.4)}65%{transform:translateX(-50%) scale(1.08)}}
 .mon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.mon button{border-radius:14px;padding:8px 5px;background:#fff;border:1.5px dashed #c9a677;font-size:14px;line-height:1.3}.mon b{display:block;font:22px Jua,sans-serif}.mon .on{background:var(--gold);border:1.5px solid #b98328}
-#snd{right:14px;top:166px;background:#2b1a2ea8;border-radius:12px;padding:4px 12px;color:#fff;font-size:14px}
 #tip{left:50%;transform:translateX(-50%);bottom:158px;width:max-content;max-width:min(88vw,420px);background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 18px;text-align:center}
 #gauge{left:50%;transform:translateX(-50%);bottom:128px;width:min(72vw,320px);height:18px;border-radius:9px;background:#2b1a2ecc;overflow:hidden}
 #gauge i{position:absolute;top:0;bottom:0;background:var(--gold)}
@@ -112,13 +112,15 @@ const CLAY={};{
 #stick{width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:#ffffff33;border:2px solid #ffffff88}
 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff}
 </style>
+<p id="note" role="status" hidden></p>
 <div id="hud" hidden>
   <button id="book">개운 수첩 <span id="cnt">0/6</span></button>
   <div id="guide"><svg viewBox="0 0 22 22" aria-hidden="true"><path id="arrow" d="M11 2l7 16-7-4-7 4z" fill="#ffd27a"/></svg><span id="gt"></span></div>
   <canvas id="map" width="184" height="184" aria-label="섬 지도"></canvas>
   <button id="purse">열두 달 복 0/12</button>
   <div id="got" role="status" hidden><b></b><span></span></div>
-  <button id="snd">소리 켜짐</button>
+  <button id="snd" class="pic" aria-label="소리 끄기"><i></i></button>
+  <button class="pic share" aria-label="공유하기"><i></i></button>
   <div id="tip" role="status" hidden></div>
   <div id="gauge" hidden><i></i><b></b></div>
   <div id="stick" hidden><i></i></div>
@@ -146,30 +148,30 @@ const CLAY={};{
 </style>
 <style>
 /* 점토 입히기 */
-.main,#home,#book,#purse,#guide,#snd,#quit,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.mon .on,.own button,.ghost,#list button,.seal,#nick,.own input,#gauge{position:relative;border:1px solid #0000;border-radius:24px;background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;box-shadow:none;will-change:transform;border-image:var(--t) 74 fill/var(--b,21px)/3px stretch;-webkit-tap-highlight-color:transparent}
-#intro>#home,#hud>#book,#hud>#purse,#hud>#guide,#hud>#snd,#hud>#quit,#hud>#tip,#hud>#got,#hud>#gauge{position:absolute}
-.main,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.ghost,#list button,.seal,#act,#jump{--g:1}
-:is(.main,#home,#book,#purse,#snd,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.own button,.ghost,#list button,.seal,#act,#jump)::after{content:"";position:absolute;inset:3px;border-radius:22px;background:var(--grain);pointer-events:none}
+.main,#home,#book,#purse,#guide,#quit,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.mon .on,.own button,.ghost,#list button,.seal,#nick,.own input,#gauge{position:relative;border:1px solid #0000;border-radius:24px;background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;box-shadow:none;will-change:transform;border-image:var(--t) 74 fill/var(--b,21px)/3px stretch;-webkit-tap-highlight-color:transparent}
+#intro>#home,#hud>#book,#hud>#purse,#hud>#guide,#hud>#quit,#hud>#tip,#hud>#got,#hud>#gauge{position:absolute}
+.main,#book,#purse,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.ghost,#list button,.seal,#act,#jump{--g:1}
+:is(.main,#home,#book,#purse,#quit,#guide,#tip,#got,.pick button,:is(.chips,#hey) button,.mon button,.own button,.ghost,#list button,.seal,#act,#jump)::after{content:"";position:absolute;inset:3px;border-radius:22px;background:var(--grain);pointer-events:none}
 .main,#book{--t:var(--t-red);--k:var(--c-red)}.seal{--t:var(--t-red2);--k:var(--c-red2);--b:26px}
 #purse,#got{--t:var(--t-gold);--k:var(--c-gold)}
 #tip{--t:var(--t-cream);--k:var(--c-cream);--b:28px}#got{--b:34px}
-.pick button,#quit,.ghost,.own button{--t:var(--t-ink);--k:var(--c-ink)}#guide,.pick button:nth-child(3n+2){--t:var(--t-ink2);--k:var(--c-ink2)}#snd,.pick button:nth-child(3n){--t:var(--t-ink3);--k:var(--c-ink3)}
+.pick button,#quit,.ghost,.own button{--t:var(--t-ink);--k:var(--c-ink)}#guide,.pick button:nth-child(3n+2){--t:var(--t-ink2);--k:var(--c-ink2)}.pick button:nth-child(3n){--t:var(--t-ink3);--k:var(--c-ink3)}
 :is(.chips,#hey) button,.mon button,#list button{--t:var(--t-white);--k:var(--c-white)}:is(.chips,#hey) button:nth-child(3n+2),.mon button:nth-child(even),#list button:nth-child(even){--t:var(--t-white2);--k:var(--c-white2)}
 .pick button[aria-pressed=true]{--t:var(--t-gold2);--k:var(--c-gold2);background:linear-gradient(var(--k),var(--k)) center/calc(100% - 16px) calc(100% - 16px) no-repeat;color:var(--ink);border-color:#0000}
 .mon button.on{--t:var(--t-gold);--k:var(--c-gold)}.mon button.on:nth-child(even){--t:var(--t-gold2);--k:var(--c-gold2)}
 #nick,.own input{--t:var(--t-dent);--k:var(--c-dent)}
-.main,#book,#guide,#snd,#quit,.pick button,.ghost,.own button,.seal,#act,#jump{text-shadow:0 2px 1px #2b1a2e66}
+.main,#book,#guide,#quit,.pick button,.ghost,.own button,.seal,#act,#jump{text-shadow:0 2px 1px #2b1a2e66}
 .pick button[aria-pressed=true]{text-shadow:0 1px 0 #fff9}#purse,#got b,:is(.chips,#hey) button,.mon button,#list button{text-shadow:0 1px 0 #fffb}
 /* 삐뚤빼뚤 */
 .pick button,:is(.chips,#hey) button,.mon button{rotate:-1.6deg}:is(.pick,.chips,.mon,#hey) button:nth-child(2n){rotate:1.4deg}:is(.pick,.chips,.mon,#hey) button:nth-child(3n){rotate:-.7deg;translate:0 2px}:is(.pick,.chips,.mon,#hey) button:nth-child(5n){rotate:2.2deg;translate:0 -2px}
-#go{rotate:1.8deg}#nick{rotate:-.8deg}#book{rotate:-2deg}#purse{rotate:1.8deg}#guide{rotate:.8deg}#snd{rotate:-1.6deg}#quit{rotate:-2deg}#tip{rotate:-.6deg}.seal{rotate:5deg}#list button:nth-child(2n){rotate:.5deg}#list button:nth-child(2n+1){rotate:-.5deg}
+#go{rotate:1.8deg}#nick{rotate:-.8deg}#book{rotate:-2deg}#purse{rotate:1.8deg}#guide{rotate:.8deg}#quit{rotate:-2deg}#tip{rotate:-.6deg}.seal{rotate:5deg}#list button:nth-child(2n){rotate:.5deg}#list button:nth-child(2n+1){rotate:-.5deg}
 button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:active,#act:active{scale:.95 .88;transform:none}
 /* 동그란 버튼 */
 #hud #act,#hud #jump{border:0;box-shadow:none;background:var(--t-red2) center/112% 112% no-repeat;border-radius:50%}#hud #jump{background-image:var(--t-blue)}
 #act{width:96px;height:96px;font-size:18px;rotate:-4deg}#jump{width:70px;height:70px;font-size:16px;rotate:5deg;right:122px}#act::after,#jump::after{border-radius:50%;inset:9%}
 #stick{border:0;background:var(--t-trough) center/112% no-repeat;opacity:.85}#stick i{width:58px;height:58px;margin:-29px;background:var(--t-cream) center/114% no-repeat}
 #map{border:0;border-radius:48% 52% 51% 49%/52% 48% 52% 48%;width:98px;height:98px;box-shadow:0 0 0 5px #fff1da,inset 0 0 0 1px #0000,-1px -2px 0 6px #fffdf6,2px 4px 0 6px #b98d6d,0 9px 14px 4px #2b1a2e55}
-#purse{top:122px}#snd{top:172px}
+#purse{top:122px}
 /* 왼쪽 아래는 걷는 자리라 비워 둔다. 그만두기는 소리 아래, 폴짝은 늘 오른쪽 구석, 하기 단추는 그 옆 */
 #quit{left:auto;right:14px;top:220px;bottom:auto}#jump{right:20px}#act{right:104px}#hud:has(#jump[hidden]) #act{right:20px}
 #gauge{height:30px;bottom:134px;overflow:visible;--t:var(--t-trough);--k:var(--c-trough);--b:15px}#gauge i{top:6px;bottom:6px;border-radius:10px 8px 11px 9px;background:linear-gradient(#fff2b4,#ffc64a 45%,#e8962c);box-shadow:inset 0 2px 1px #fffb,0 0 10px #ffd27a99}#gauge b{top:-3px;bottom:-3px;width:26px;margin-left:-13px;border-radius:50%;background:var(--t-cream) center/118% 112% no-repeat}
@@ -186,7 +188,7 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 .pick{gap:9px 8px}.pick button{min-height:44px;padding:5px 10px 6px;font-size:17px}
 #list{display:grid;gap:10px;margin-bottom:14px}#list button{padding:9px 14px 10px}
 .fort div{border-top:4px dotted #e6c497}.fort{gap:12px}
-.main{padding:9px 22px 10px;min-height:48px}#nick{min-height:48px;padding:7px 14px 8px}#book,#purse{min-height:44px;padding:5px 14px 6px}#snd{padding:4px 13px 5px}
+.main{padding:9px 22px 10px;min-height:48px}#nick{min-height:48px;padding:7px 14px 8px}#book,#purse{min-height:44px;padding:5px 14px 6px}
 #home{position:absolute;left:14px;top:14px;font-size:15px;min-height:44px;padding:5px 14px 6px;rotate:-2deg;--t:var(--t-ink3);--k:var(--c-ink3);color:#fff;text-shadow:0 2px 1px #2b1a2e66}
 #intro h1{margin-top:38px;font-size:clamp(44px,13.4vw,80px)}@media(min-width:700px){#intro h1{margin-top:0}}
 /* 폰에서 닉네임을 쓰는 동안은 자리가 좁으니 제목과 색 단추를 잠깐 숨겨 고양이를 보여 준다 */
@@ -197,6 +199,10 @@ button{transition:scale .16s cubic-bezier(.3,1.8,.5,1)}button:active,.main:activ
 @media(max-height:600px){#hud #hey{bottom:128px;gap:6px 8px}}
 /* 폰을 눕히면 세로가 짧으니 지도 왼쪽으로 옮기고, 안내 글과 막대는 바닥 가운데로 내린다 */
 @media(max-height:430px){#quit{top:14px;right:132px}#hud #tip{bottom:58px;max-width:min(50vw,420px)}#hud #gauge{bottom:16px;width:min(44vw,320px)}#hud #got{top:14px}#hud #hey{bottom:16px;right:216px}}
+/* 그림 단추: 소리와 공유. 그림은 shared/ui의 점토 아이콘 */
+.pic,#hud .pic{position:absolute;right:14px;top:172px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--t-cream) center/116% no-repeat;pointer-events:auto;rotate:-3deg}.pic i{display:block;width:34px;height:34px;margin:auto;background:url(../../shared/ui/ic-on.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px #5b3f4738)}
+#hud .share{right:66px;rotate:3deg}#intro>.share{top:14px}.share i{background-image:url(../../shared/ui/ic-share.webp)}.off i{background-image:url(../../shared/ui/ic-off.webp)}
+#note{position:fixed;z-index:8;left:50%;top:132px;translate:-50% 0;margin:0;width:max-content;max-width:84vw;background:#170f1ccc;color:#fff;border-radius:19px 16px 20px 15px;padding:9px 16px 10px;font-size:16px;pointer-events:none}
 /* 제목 */
 #intro h1 i{display:inline-block;font-style:normal;rotate:var(--r);translate:0 var(--y);white-space:pre}
 #intro h1{color:#fff;letter-spacing:.01em;-webkit-text-stroke:.19em #c9697f;paint-order:stroke fill;text-shadow:none;line-height:1.05;padding:6px 14px 16px;filter:url(#titleClay) drop-shadow(0 8px 8px #5b3f4750)}
