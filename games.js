@@ -47,4 +47,11 @@ window.GAMES = [
     cover: 'cover.jpg',
     color: 'mint',
   },
+  {
+    id: 'bed',
+    name: '이불 속으로 쏙',
+    line: '자는 고양이 피해서 무릎 구부려 눕기',
+    cover: 'cover.jpg',
+    color: 'blue',
+  },
 ];

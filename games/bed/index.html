@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이불 속으로 쏙</title>
+<meta name="description" content="침대에서 자는 고양이를 안 깨우고 무릎과 발을 구부려 이불 속으로 들어가는 말랑한 게임">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="캣게임즈">
+<meta property="og:title" content="이불 속으로 쏙">
+<meta property="og:description" content="침대에서 자는 고양이를 안 깨우고 무릎과 발을 구부려 이불 속으로 들어가는 말랑한 게임">
+<meta property="og:url" content="https://catgames.pages.dev/games/bed/">
+<meta property="og:image" content="https://catgames.pages.dev/games/bed/cover.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="../../shared/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../../shared/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../../shared/ui.css">
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+/* 불러오는 화면: 스크립트보다 먼저 뜨도록 여기에 둡니다 */
+#load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#eef3fb,#c9daf2);font:24px Jua,sans-serif;color:#7a5546;transition:opacity .45s}
+#load.done{opacity:0;pointer-events:none}
+#load img{width:min(56vw,260px);animation:nap 2.4s ease-in-out infinite;transform-origin:50% 90%;will-change:transform}
+#load i{display:flex;gap:10px}#load i b{width:14px;height:14px;border-radius:50%;background:#ffb45e;animation:dot 1.2s ease-in-out infinite;will-change:transform}#load i b:nth-child(2){animation-delay:.18s}#load i b:nth-child(3){animation-delay:.36s}
+#load p{margin:0}
+@keyframes nap{50%{transform:scale(1.035,.965)}}@keyframes dot{50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){#load *{animation:none}}
+</style>
+<style>#fx .snore{color:#8d7fc0;animation-duration:1.3s}</style>
+</head>
+<body>
+<div id="load" role="status"><img src="loading.webp" alt="" width="260" height="230"><i><b></b><b></b><b></b></i><p>이불 펴는 중</p></div>
+<script src="../../shared/vendor/three-r128.min.js"></script>
+<script src="../../shared/clay.js"></script>
+<script src="../../shared/kit.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
