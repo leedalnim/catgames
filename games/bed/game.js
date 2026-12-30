@@ -1,17 +1,18 @@
 /* 이불 속으로 쏙: 열면 바로 시작하는 한 판짜리 게임.
-   침대에서 자는 고양이를 안 깨우고, 이불 밑의 무릎과 발을 끌어 구부리며 발바닥 자리에 맞춥니다.
-   두 발이 자리에 들어가면 몸이 이불 속으로 조금 더 내려가고, 고양이는 잠결에 자리를 옮깁니다. N번 하면 끝.
-   고양이가 새로 누우면 plan()이 갈 수 있는 길이 있는 자리만 골라 발자국을 놓으므로 못 푸는 판은 나오지 않습니다.
+   침대에서 자는 고양이를 밀지 않고, 이불 밑의 내 발을 끌어 같은 색 동그라미에 넣습니다. 무릎은 고양이를 피해 저절로 굽습니다.
+   한 번에 한 발만 움직입니다(S.turn: 0 분홍, 1 초록). 두 발을 다 넣으면 몸이 이불 속으로 내려가고 고양이는 자리를 옮깁니다. N번 하면 끝.
+   화면 아무 데나 잡고 끌어도 되므로 손가락이 발을 가리지 않습니다. 처음에는 손이 나와 시범을 보이고, EASY번째까지는 점선으로 길을 알려 줍니다.
+   동그라미는 plan()이 갈 수 있는 길이 있는 자리만 골라 놓으므로 못 푸는 판은 나오지 않습니다.
    DRAIN 1초마다 줄어드는 잠, PUSH 고양이를 밀 때 1초마다 줄어드는 잠, HIT 처음 닿을 때 줄어드는 잠 */
 const{T,rnd,clamp,ss,ease,calm,clay,blob,add,PT,pop,say,E,L,Tri,tube,melt,hex,mix,furOf}=Kit,CAT=Kit.CATS.cheese;
-const N=7,DRAIN=.7,PUSH=8,HIT=4,L1=1.5,L2=1.45,R1=.27,R2=.25,HX=.34,EDGE=-1.55,END=3.4,W=2.25,FEET=['#ff9db2','#7fd0b4'],hipZ=i=>-1.25+i*.11,TAU=Math.PI*2;
+const N=6,EASY=2,HELP=5,DRAIN=1.1,PUSH=16,HIT=12,L1=1.5,L2=1.45,R1=.27,R2=.25,HX=.34,EDGE=-1.55,END=3.4,W=2.25,FEET=['#ff9db2','#7fd0b4'],hipZ=i=>-1.25+i*.13,TAU=Math.PI*2;
 // 고양이가 눕는 모양 셋. hit은 닿는 동그라미들 [x, z, 반지름]
 const POSES=[
  {hit:[[0,-.12,.7],[.06,.62,.5]],head:[.06,.66],P:()=>[E([0,.3,-.15],[.74,.42,.68]),E([-.3,.24,.38],[.36,.26,.32],{k:.3}),...tube([[.5,.2,-.6],[.86,.2,-.1],[.7,.2,.42],[.36,.18,.62]],.15,.12)]},
  {hit:[[0,-.72,.5],[0,-.15,.46],[0,.4,.44],[-.04,1.0,.48],[.66,.32,.2],[.68,-.78,.2]],head:[-.04,1.02],P:()=>[E([0,.3,-.72],[.5,.42,.5]),E([0,.29,-.1],[.45,.38,.75],{k:.3}),E([0,.28,.42],[.43,.36,.42],{k:.3}),L([.2,.16,.46],[.74,.14,.36],.15,.14,{k:.12}),L([.2,.16,.16],[.72,.14,.04],.15,.14,{k:.1}),L([.25,.18,-.66],[.8,.14,-.62],.18,.15,{k:.12}),L([.2,.18,-.9],[.74,.14,-1.02],.18,.15,{k:.1}),...tube([[0,.22,-1.1],[-.22,.18,-1.45],[-.55,.17,-1.5]],.13,.11)]},
  {hit:[[0,-.45,.52],[0,.1,.48],[0,.72,.48],[.62,.3,.19],[-.62,.3,.19],[.66,-.72,.19],[-.66,-.72,.19]],head:[0,.74],P:()=>[E([0,.28,-.42],[.54,.4,.56]),E([0,.27,.14],[.46,.36,.5],{k:.3}),...[-1,1].flatMap(s=>[L([s*.25,.16,.2],[s*.7,.13,.36],.16,.15,{k:.12}),L([s*.3,.17,-.6],[s*.74,.13,-.82],.19,.16,{k:.12})]),...tube([[0,.2,-.9],[.1,.17,-1.25],[-.08,.16,-1.55]],.13,.11)]}];
-let S=null,quilt,qp,qn,qc,cat,bodies,girl,torso,arms,faces,marks,goals,keys={},pick=0;
-Kit.start({id:'bed',direct:true,bright:.97,title:'이불 속으로 쏙',how:'이불 밑의 발이나 무릎을 끌어 고양이를 피해 구부리고, 발바닥 자리에 맞추세요. 키보드는 1, 2, 3, 4로 고르고 화살표.',
+let S=null,quilt,qp,qn,qc,cat,bodies,girl,torso,arms,faces,marks,goals,dots,guide,keys={};
+Kit.start({id:'bed',direct:true,bright:.97,title:'이불 속으로 쏙',how:'화면을 끌면 이불 밑의 발이 움직여요. 고양이를 밀지 않고 같은 색 동그라미에 넣으세요. 키보드는 화살표.',
  stages:[{name:'고양이',cat:CAT,room:Kit.ROOM.night||Kit.ROOM.pink,light:Kit.LIGHT.pink}],center:[0,1,0],music:{bpm:68,key:262},reach:6.4,sunAt:[-6,6.5,-1.5],
  goal:()=>S?`이불 속으로 ${S.done} / ${N}`:'',
  // 천장에서 침대를 내려다봅니다
@@ -41,11 +42,13 @@ Kit.start({id:'bed',direct:true,bright:.97,title:'이불 속으로 쏙',how:'이
   const k=Kit.makeCat({mouths:[0,1]});k.dress(CAT);const hd2=new T.Group();hd2.scale.setScalar(.54);hd2.add(k.g);cat.add(hd2);cat.k=k;cat.h=hd2;cat.bub=add(k.g,blob(1,1,1,24,18),new T.MeshPhongMaterial({color:'#bfe6fb',transparent:true,opacity:.55,shininess:160,specular:'#ffffff',emissive:'#5a8fb0',emissiveIntensity:.2,depthWrite:false}),.1,-.2,1.1,false);
   // 발과 무릎 표시(잡는 곳), 발바닥 자리
   const print=()=>{const P=[E([0,0,.17],[.115,.05,.13]),E([0,0,-.06],[.17,.05,.13],{k:.14})];[-.185,-.1,-.005,.09,.18].forEach((x,i)=>P.push(E([x,0,[-.185,-.235,-.25,-.232,-.18][i]],[.05,.05,.062],{k:.012})));return melt(P,{step:.02,paint:()=>hex('#fff')})},pg=print();
-  marks=[0,1].map(i=>{const f=add(sc,pg,M(FEET[i],2,{gloss:1.6,bump:.2}));f.rotation.order='YXZ';f.castShadow=false;f.scale.set(1.15,1.2,-1.15);f.material.side=T.DoubleSide;const kn=add(sc,Kit.heartGeo(.1),M(FEET[i],2,{gloss:1.6,bump:.2}));kn.castShadow=false;return{f,k:kn}});
+  marks=[0,1].map(i=>{const f=add(sc,pg,M(FEET[i],2,{gloss:1.6,bump:.2}));f.rotation.order='YXZ';f.castShadow=false;f.scale.set(1.15,1.2,-1.15);f.material.side=T.DoubleSide;return{f}});
+  dots=Array.from({length:14},()=>{const m=new T.Mesh(new T.CircleGeometry(.06,16).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fff',transparent:true,depthTest:false}));m.renderOrder=3;sc.add(m);return m});
+  guide=new T.Group();sc.add(guide);{const h=Kit.makeHand(M('#8fb8ea'));h.rotation.x=Math.PI/2-.3;h.scale.setScalar(.8);guide.add(h);h.traverse(o=>{o.castShadow=false})}
   goals=[0,1].map(i=>{const o=new T.Group();sc.add(o);const m=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.95,depthTest:false}),c=new T.MeshBasicMaterial({color:FEET[i],transparent:true,opacity:.95,depthTest:false});o.a=new T.Mesh(new T.RingGeometry(.4,.47,44).rotateX(-Math.PI/2),c);o.b=new T.Mesh(new T.CircleGeometry(.4,44).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#fffdf2',transparent:true,opacity:.5,depthTest:false}));o.c=new T.Mesh(pg,c);o.c.scale.set(1.05,.1,-1.05);c.side=T.DoubleSide;o.add(o.b,o.a,o.c);o.b.renderOrder=2;o.a.renderOrder=3;o.c.renderOrder=3;return o})},
- enter(i,g){S={g,n:0,done:0,st:'nap',t:3.4,hz:hipZ(0),legs:[{a:-.95,b:1.95},{a:.95,b:-1.95}],hold:0,grab:null,touch:0,hits:0,clean:1,row:0,best:0,cx:0,cz:1.62,cr:.2,ox:0,pose:0,side:1,wake:0,move:1,near:9,pen:0,top:EDGE};if(!S.legs[0].K)S.legs.forEach((l,k)=>fk(l,k));plan(true);S.cx=S.to.x;S.cz=S.to.z;S.cr=S.to.r;S.pose=S.to.p;S.move=1;if(g)say('발을 끌어 발바닥 자리로 옮겨요');pose(.016)},
+ enter(i,g){S={g,n:0,done:0,st:'nap',t:3.4,hz:hipZ(0),legs:[{a:-.95,b:1.95},{a:.95,b:-1.95}],turn:0,busy:0,shown:0,idle:0,hold:0,grab:null,touch:0,hits:0,clean:1,row:0,best:0,cx:0,cz:1.62,cr:.2,ox:0,pose:0,side:1,wake:0,move:1,near:9,pen:0,top:EDGE};if(!S.legs[0].K)S.legs.forEach((l,k)=>fk(l,k));plan(true);S.cx=S.to.x;S.cz=S.to.z;S.cr=S.to.r;S.pose=S.to.p;S.move=1;if(g)ask();pose(.016)},
  press(){grab()},idle(){},
- step(dt,g){S.n+=dt;S.t-=dt;if(!g.over)Kit.tire(DRAIN*dt);nap(dt,g);drag(dt,g);rules(dt,g);pose(dt)},
+ step(dt,g){S.n+=dt;S.t-=dt;if(!g.over&&S.done>0)Kit.tire(DRAIN*dt);nap(dt,g);drag(dt,g);rules(dt,g);pose(dt)},
  result(g,w){return{title:w?(S.hits?'이불 속으로 쏙!':'고양이도 몰랐다냥!'):'고양이가 내려가 버렸어요',nums:[['구부린 자세',S.done],['연속 성공',S.best],['건드림',S.hits]],line:w?'이제 아침까지 이 자세로 자야 해요…':'침대는 넓어졌는데 마음이 허전해요.'}}
 });
 /* ---------- 다리: 엉덩이(H)에서 무릎(K), 발(F)까지. a 허벅지 방향, b 무릎 굽힘 ---------- */
@@ -78,38 +81,46 @@ function plan(first){const hz=hipZ(S.done);let best=null;for(let n=0;n<90;n++){c
    const near=o=>Math.min(...C.map(c=>Math.hypot(o.F[0]-c[0],o.F[1]-c[1])-c[2])),v=-near(a)-near(b)-(a.F[0]>b.F[0]?1.2:0)+(a.F[1]+b.F[1])*.38+rnd(0,.5);if(!best||v>best.v)best={v,x,z,r,p,goal:[a.F,b.F],way:[a.c,b.c],R}}
   if(best&&n>14)break}
  if(!best){const l=S.legs;best={x:S.cx,z:S.cz,r:S.cr,p:S.pose,goal:l.map(q=>[...q.F])}}
- S.from={x:S.cx,z:S.cz,r:S.cr,p:S.pose};S.to=best;S.goal=best.goal;S.move=0;S.hold=0;S.clean=1}
+ S.way=best.R?best.way.map((c,k)=>{const o=[];for(let q=c;q>=0;q=best.R[k].P[q])o.unshift(best.R[k].pt(q/NB|0,q%NB)[1]);return o}):best.goal.map(q=>[q,q]);S.turn=0;S.busy=0;S.idle=0;S.used=0;S.from={x:S.cx,z:S.cz,r:S.cr,p:S.pose};S.to=best;S.goal=best.goal;S.move=0;S.hold=0;S.clean=1}
 /* ---------- 조작 ---------- */
-const joint=i=>{const l=S.legs[i&1];return i<2?l.F:l.K};
-function grab(){if(!S||S.g&&S.g.over)return;let b=-1,bd=105;for(let i=0;i<4;i++){const j=joint(i),p=Kit.spot(j[0],Hq(j[0],j[1]),j[1]),d=Math.hypot(p[0]-PT.x,p[1]-PT.y)+(i<2?0:14);if(d<bd){bd=d;b=i}}if(b<0){S.grab=null;return}const j=joint(b),p=onQ();S.grab=p&&{i:b,x:j[0]-p[0],z:j[1]-p[1]};pick=b;Kit.buzz(6)}
 const onQ=()=>{const p=Kit.onPlane(PT.x,PT.y,new T.Vector3(0,1,0),.6);return p&&[p.x,p.z]};
-function drag(dt,g){if(!PT.down)S.grab=null;if(g.over)return;let i=-1,x,z;if(S.grab){const p=onQ();if(p){i=S.grab.i;x=p[0]+S.grab.x;z=p[1]+S.grab.z}}else{const u=(keys.r||0)-(keys.l||0),v=(keys.d||0)-(keys.u||0);if(u||v){i=pick;const j=joint(i);x=j[0]+u*2.2*dt*9;z=j[1]+v*2.2*dt*9}}
- S.on=i;if(i<0)return;const j=joint(i),l=S.legs[i&1],dx=x-j[0],dz=z-j[1],d=Math.hypot(dx,dz),m=Math.min(d,(S.pen>.1?1.6:S.grab?5.2:2.2)*dt,d*(1-Math.exp(-22*dt))+.001);if(d<.002)return;const a=j[0]+dx/d*m,b=j[1]+dz/d*m;i<2?toFoot(l,i&1,a,b):toKnee(l,i&1,a,b);
- S.rub=(S.rub||0)+m;if(S.rub>.42){S.rub=0;Kit.noise(.12,rnd(900,1500),.07,.7)}}
+const ask=()=>say(S.turn?'이번엔 초록 발! 초록 동그라미로 끌어요':'분홍 발을 분홍 동그라미로 끌어요');
+// 아무 데나 잡아도 지금 차례인 발이 손가락을 따라 움직입니다
+function grab(){if(!S||S.g&&S.g.over||S.move<1)return;const F=S.legs[S.turn].F,p=onQ();S.grab=p&&{x:F[0]-p[0],z:F[1]-p[1],k:S.turn};Kit.buzz(6)}
+const gapL=k=>gapOf(hip(k),S.legs[k].K,S.legs[k].F,circles());
+function drag(dt,g){if(!PT.down)S.grab=null;S.on=-1;if(g.over||S.move<1)return;const k=S.turn,l=S.legs[k];let x,z,on=0;if(S.grab&&S.grab.k===k){const p=onQ();if(p){on=1;x=p[0]+S.grab.x;z=p[1]+S.grab.z}}else{const u=(keys.r||0)-(keys.l||0),v=(keys.d||0)-(keys.u||0);if(u||v){on=1;x=l.F[0]+u*dt*20;z=l.F[1]+v*dt*20}}
+ S.idle+=dt;if(!on)return;S.on=k;const dx=x-l.F[0],dz=z-l.F[1],d=Math.hypot(dx,dz);if(d<.002)return;const m=Math.min(d,(S.grab?5.2:2.2)*(S.pen>.1?.35:1)*dt,d*(1-Math.exp(-22*dt))+.001);
+ S.used+=m;toFoot(l,k,l.F[0]+dx/d*m,l.F[1]+dz/d*m);bend(l,k);S.rub=(S.rub||0)+m;if(S.rub>.42){S.rub=0;Kit.noise(.12,rnd(900,1500),.07,.7)}}
+// 무릎이 고양이에 닿으려 하면 반대쪽으로 굽힙니다
+function bend(l,k){const g0=gapL(k);if(g0>.03)return;const a=l.a,b=l.b,F=[...l.F];l.b=-b;toFoot(l,k,F[0],F[1]);if(Math.hypot(l.F[0]-F[0],l.F[1]-F[1])>.06||gapL(k)<g0+.05){l.a=a;l.b=b;fk(l,k)}}
 /* ---------- 고양이의 잠과 규칙 ---------- */
 function nap(dt,g){if(g.over)return;if(S.move<1){S.move=Math.min(1,S.move+dt/.95);const o=S.from,t=S.to,u=ss(.1,.9,S.move);S.cx=o.x+(t.x-o.x)*u;S.cz=o.z+(t.z-o.z)*u;S.cr=o.r+(t.r-o.r)*u;if(S.move>.5)S.pose=t.p;if(S.move>=1){S.st='nap';S.t=rnd(3,4.6)}return}
  // 잠결에 옆으로 꿈지럭. 움직이기 전에 늘 먼저 꿈틀합니다
- if(S.st==='nap'&&S.t<=0&&S.done>0&&S.hold<=0){S.st='warn';S.t=1.25;S.side=S.cx>.55?-1:S.cx<-.55?1:Math.random()<.5?-1:1;Kit.tone([300,390],.14,.12,'triangle');say(S.side<0?'왼쪽으로 꿈지럭거리려나 봐요':'오른쪽으로 꿈지럭거리려나 봐요')}
+ if(S.st==='nap'&&S.t<=0&&S.done>=EASY&&S.hold<=0){S.st='warn';S.t=1.25;S.side=S.cx>.55?-1:S.cx<-.55?1:Math.random()<.5?-1:1;Kit.tone([300,390],.14,.12,'triangle');say(S.side<0?'왼쪽으로 꿈지럭거리려나 봐요':'오른쪽으로 꿈지럭거리려나 봐요')}
  else if(S.st==='warn'&&S.t<=0){S.st='toss';S.t=2;Kit.sfx.purr();pop('꿈지럭~',[S.cx,1.3,S.cz],'snore')}
- else if(S.st==='toss'&&S.t<=0){S.st='nap';S.t=rnd(4,6);say('발바닥 자리에 맞춰요')}
+ else if(S.st==='toss'&&S.t<=0){S.st='nap';S.t=rnd(4,6);ask()}
  S.ox=ease(S.ox,S.st==='toss'?S.side*.24:0,S.st==='toss'?4:3,dt)}
 const circles=()=>hits(S.cx+S.ox,S.cz,S.cr,S.pose);
-function rules(dt,g){if(g.over)return;if(S.move<1){S.pen=0;return}const C=circles();S.near=Math.min(...S.legs.map((l,k)=>gapOf(hip(k),l.K,l.F,C)));S.pen=Math.max(0,-S.near);
- if(S.pen>.015){if(S.touch<=0){S.hits++;S.clean=0;S.row=0;Kit.tire(HIT);Kit.sfx.huh();Kit.buzz([25,20,30]);pop('냥?',[S.cx,1.3,S.cz],'bad');say('고양이를 밀고 있어요! 다리를 굽혀요')}S.touch=.55;S.wake=1;Kit.tire(PUSH*dt)}else S.touch-=dt;
- const ok=S.legs.map((l,k)=>Math.hypot(l.F[0]-S.goal[k][0],l.F[1]-S.goal[k][1])<.27);ok.forEach((o,k)=>{if(o&&!S['ok'+k]){Kit.sfx.pop();Kit.buzz(12);if(!ok[1-k])say('좋아요! 이제 다른 발')}S['ok'+k]=o});
- if(ok[0]&&ok[1]&&S.pen<=.015){S.hold+=dt;if(S.hold>.5){S.done++;const c=S.clean;S.row=c?S.row+1:0;S.best=Math.max(S.best,S.row);g.score+=(c?220:130)+S.row*30;Kit.cheer(c?6:3);Kit.sfx.good();Kit.buzz(16);pop(c?(S.row>1?`말랑말랑! ${S.row}연속`:'유연하다!'):'쏙!',[0,1.2,-.4],c?'good':'');S.ok0=S.ok1=false;S.ox=0;if(S.done>=N){S.st='end';pop('이불 속으로 쏙!',[0,1.4,.6],'big');Kit.end(true)}else{S.st='nap';plan();Kit.sfx.purr();say('고양이가 잠결에 데굴! 다시 맞춰요')}}}else S.hold=0}
+function rules(dt,g){if(g.over)return;if(S.move<1){S.pen=0;return}const k=S.turn,l=S.legs[k];if(S.st==='toss')bend(l,k);S.near=gapL(k);S.pen=S.used>.1?Math.max(0,-S.near):0;
+ if(S.pen>.015){if(S.touch<=0){S.hits++;S.clean=0;S.row=0;Kit.tire(HIT);Kit.sfx.huh();Kit.buzz([25,20,30]);pop('냥?',[S.cx,1.3,S.cz],'bad');say('고양이를 밀었어요! 옆으로 돌아가요')}S.touch=.55;S.wake=1;Kit.tire(PUSH*dt)}else{if(S.touch>0&&S.touch-dt<=0)ask();S.touch-=dt}
+ const ok=S['ok'+k]=Math.hypot(l.F[0]-S.goal[k][0],l.F[1]-S.goal[k][1])<.3&&S.pen<=.015;if(!ok){S.hold=0;return}
+ S.hold+=dt;if(S.hold<.18)return;S.hold=0;S.grab=null;S.idle=0;S.used=0;Kit.buzz(14);toFoot(l,k,S.goal[k][0],S.goal[k][1]);bend(l,k);
+ if(!k){S.turn=1;Kit.sfx.pop();pop('쏙!',[l.F[0],1.1,l.F[1]],'heart');ask();return}
+ S.done++;const c=S.clean;S.row=c?S.row+1:0;S.best=Math.max(S.best,S.row);g.score+=(c?220:130)+S.row*30;Kit.cheer(c?6:3);Kit.sfx.good();pop(c?(S.row>1?`말랑말랑! ${S.row}연속`:'유연하다!'):'쏙!',[0,1.2,-.4],c?'good':'');S.ox=0;
+ if(S.done>=N){S.st='end';pop('이불 속으로 쏙!',[0,1.4,.6],'big');Kit.end(true)}else{S.st='nap';plan();Kit.sfx.purr();say(S.done===1?'고양이를 밀면 위쪽 막대가 줄어요':'고양이가 잠결에 데굴!');S.tell=1.9}}
 /* ---------- 그리기 ---------- */
 // 이불 높이: 바탕 + 누빈 칸의 볼록함 + 다리와 몸이 밀어 올린 만큼 - 고양이 무게
-let QC=[];function bump(x,z){let s=0;for(let k=0;k<2;k++){const l=S.legs[k],H=[k?HX:-HX,S.hv],q=[[segd(x,z,H,l.K),.56,.58],[segd(x,z,l.K,l.F),.52,.53],[Math.hypot(x-l.K[0],z-l.K[1]),.6,.7],[Math.hypot(x-l.F[0],z-l.F[1]),.58,.7]];for(const[d,r,h]of q)if(d<r){const u=1-d*d/r/r,v=h*u*u*(1.5-.5*u);s+=v*v*v*v}}
+let QC=[],near0=0,near1=0;function bump(x,z){let s=0;near0=near1=9;for(let k=0;k<2;k++){const l=S.legs[k],H=[k?HX:-HX,S.hv],V=l.V||l.K,q=[[segd(x,z,H,V),.56,.58],[segd(x,z,V,l.F),.52,.53],[Math.hypot(x-V[0],z-V[1]),.6,.7],[Math.hypot(x-l.F[0],z-l.F[1]),.58,.7]];if(k)near1=Math.min(q[0][0],q[1][0]);else near0=Math.min(q[0][0],q[1][0]);for(const[d,r,h]of q)if(d<r){const u=1-d*d/r/r,v=h*u*u*(1.5-.5*u);s+=v*v*v*v}}
  const d=segd(x,z,[0,S.hv-1.2],[0,S.hv+.05]);if(d<1.05){const u=1-d*d/1.1025,v=.66*u*u*(1.5-.5*u);s+=v*v*v*v}return Math.sqrt(Math.sqrt(s))}
 function Hq(x,z,b=bump(x,z)){const ex=Math.abs(x)/W,e=ex>.86?Math.pow((ex-.86)/.14,2):0,f=z>END-.4?Math.pow((z-END+.4)/.4,2):0;let y=.3-.5*e-.5*f+.055*Math.abs(Math.sin(Math.PI*x/.76)*Math.sin(Math.PI*z/.76))**.5+b*(1-.6*e)*(1-.5*f);for(const[a,c,r]of QC){const d=Math.hypot(x-a,z-c)/(r*1.35);if(d<1)y-=.16*(1-d*d)*(1-Math.min(1,b*2.2))}return y}
-function cloth(){const{nx,nz}=quilt,w=nx+1,top=S.top;let n=0;for(let j=0;j<=nz;j++){const v=j/nz,z=top+(END-top)*v;for(let i=0;i<w;i++,n+=3){const x=(i/nx*2-1)*W,b=bump(x,z),roll=v<.045?1-v/.045:0;qp[n]=x*(1+.02*roll);qp[n+1]=Hq(x,z,b)+.1*Math.sin(Math.min(1,v/.07)*Math.PI)-.3*roll*roll;qp[n+2]=z;const o=ss(0,.42,b),e=b>0?Math.exp(-(((b-.1)/.12)**2)):0;qc[n]=.76+.19*o-.05*e;qc[n+1]=.80+.14*o-.075*e;qc[n+2]=.92+.05*o-.04*e}}
+function cloth(){const{nx,nz}=quilt,w=nx+1,top=S.top;let n=0;for(let j=0;j<=nz;j++){const v=j/nz,z=top+(END-top)*v;for(let i=0;i<w;i++,n+=3){const x=(i/nx*2-1)*W,b=bump(x,z),roll=v<.045?1-v/.045:0;qp[n]=x*(1+.02*roll);qp[n+1]=Hq(x,z,b)+.1*Math.sin(Math.min(1,v/.07)*Math.PI)-.3*roll*roll;qp[n+2]=z;const o=ss(0,.42,b),e=b>0?Math.exp(-(((b-.1)/.12)**2)):0;qc[n]=.76+.19*o-.05*e;qc[n+1]=.80+.14*o-.075*e;qc[n+2]=.92+.05*o-.04*e;const p=ss(.42,.2,near0)*(S.turn?.4:.85),m=ss(.42,.2,near1)*(S.turn?.85:.4);qc[n]*=(1+.12*p)*(1-.36*m);qc[n+1]*=(1-.34*p)*(1+.04*m);qc[n+2]*=(1-.24*p)*(1-.14*m)}}
  for(let j=0;j<=nz;j++)for(let i=0;i<w;i++){const c=(j*w+i)*3,l=i?c-3:c,r=i<nx?c+3:c,u=j?c-w*3:c,d=j<nz?c+w*3:c,ax=qp[r]-qp[l],ay=qp[r+1]-qp[l+1],bz=qp[d+2]-qp[u+2],by=qp[d+1]-qp[u+1],X=-ay/ax,Z=-by/bz,q=1/Math.hypot(X,1,Z);qn[c]=X*q;qn[c+1]=q;qn[c+2]=Z*q}
  const g=quilt.geometry.attributes;g.position.needsUpdate=g.normal.needsUpdate=g.color.needsUpdate=true}
 function pose(dt){const t=S.n,g=S.g,lost=g&&g.over===2,won=g&&g.over===1,e=(k,v,r=9)=>S[k]=ease(S[k]??v,v,r,dt);
  // 몸이 이불 속으로 내려갑니다. 발은 그 자리에, 무릎만 더 굽습니다
  const hz=hipZ(Math.min(S.done,N));e('hv',hz+(won?.12:0),5);if(Math.abs(S.hz-hz)>1e-4){const F=S.legs.map(l=>[...l.F]);S.hz=Math.abs(S.hz-hz)<.004?hz:ease(S.hz,hz,5,dt);S.legs.forEach((l,k)=>toFoot(l,k,F[k][0],F[k][1]))}
  e('top',won?EDGE-.42:EDGE,4);const lv=lost?S.lv=(S.lv||0)+dt:S.lv=0,hop=S.move<1?Math.sin(Math.PI*ss(.1,.9,S.move)):0,wk=S.wake=Math.max(0,S.wake-dt*1.3);
+ S.legs.forEach(l=>{l.V=l.V?[ease(l.V[0],l.K[0],16,dt),ease(l.V[1],l.K[1],16,dt)]:[...l.K]});if(S.tell>0&&(S.tell-=dt)<=0&&g&&!g.over)ask();
  const C=QC=lost&&lv>.5?[]:S.move<1&&hop>.3?[]:circles();cloth();
  const br=calm?0:Math.sin(t*2)*.5+.5,tw=S.st==='warn'&&!calm?Math.sin(t*30)*.025:0,go=Math.max(0,lv-.5),sd=S.cx>=0?1:-1,q=POSES[S.pose];
  bodies.forEach((m,i)=>m.visible=i===S.pose);cat.position.set(S.cx+S.ox+tw+sd*go*4.2,.2+hop*.7+S.pen*.6+(lost&&!calm?Math.abs(Math.sin(go*7))*.6-ss(.35,.7,go)*1.2:0),S.cz+go*.6);cat.rotation.set(0,S.cr+(lost?ss(.4,.8,lv)*sd*1.1:0),hop*Math.sin(S.move*Math.PI*2)*.35+S.ox*-.5+(wk>.2&&!calm?Math.sin(t*22)*.03*wk:0));cat.scale.set(1-S.pen*.25,1+br*.03+S.pen*.4,1-S.pen*.1);
@@ -119,6 +130,11 @@ function pose(dt){const t=S.n,g=S.g,lost=g&&g.over===2,won=g&&g.over===1,e=(k,v,
  girl.position.set(0,0,S.hv);girl.head.rotation.z=calm?0:Math.sin(t*1.3)*.03;girl.head.rotation.y=clamp(S.cx*.12,-.15,.15);girl.head.position.y=.72+br*.012;const f=won?1:S.pen>.015||lost?2:S.move<1?1:0;faces.forEach((o,i)=>o.visible=i===f);
  arms.forEach((a,i)=>{const s=i?1:-1;a.position.set(s*.62,.72+(calm?0:Math.sin(t*2)*.01),S.top+.1);a.scale.z=clamp((S.top-(S.hv-1.2))/.7,.55,1.2)});
  // 표시
- marks.forEach((m,i)=>{const l=S.legs[i],on=S.on===i,ok=S.on===i+2,[x,z]=l.F,[a,b]=l.K,dir=Math.atan2(x-a,z-b),s=e('m'+i,on?1.35:1,14),s2=e('n'+i,ok?1.4:1,14);m.f.position.set(x,Hq(x,z)+.03,z);m.f.rotation.set(0,dir*.5+(calm?0:Math.sin(t*5+i)*.04),0);m.f.scale.set(1.15*s,1.2,-1.15*s);m.k.position.set(a,Hq(a,b)+.02,b);m.k.rotation.set(-Math.PI/2,0,0);m.k.scale.setScalar(s2);m.f.visible=m.k.visible=!won||S.n<0});
- goals.forEach((o,i)=>{const[x,z]=S.goal[i],ok=S['ok'+i];o.visible=!g||!g.over;const s=e('g'+i,S.move<.6?0:ok?1.12:1+(calm?0:Math.sin(t*4+i)*.05),12);o.position.set(x,Hq(x,z)+.05,z);o.scale.setScalar(Math.max(.001,s));o.b.material.opacity=ok?.3:.5;o.c.visible=!ok})}
-addEventListener('keydown',e=>{const n='1234'.indexOf(e.key);if(n>=0&&e.key){pick=[0,1,2,3][n]}const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.code];if(k&&S&&S.g&&document.getElementById('rest').hidden){e.preventDefault();keys[k]=1}});addEventListener('keyup',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.code];if(k)keys[k]=0});
+ const play=g&&!g.over;
+ marks.forEach((m,i)=>{const l=S.legs[i],my=play&&S.turn===i&&S.move>=1,[x,z]=l.F,[a,b]=l.V,dir=Math.atan2(x-a,z-b),s=e('m'+i,S.on===i?1.4:my?1.2+(calm?0:Math.sin(t*6)*.09):.95,14);m.f.position.set(x,Hq(x,z)+.03,z);m.f.rotation.set(0,dir*.5+(calm?0:Math.sin(t*5+i)*.04),0);m.f.scale.set(1.15*s,1.2,-1.15*s);m.f.visible=!won});
+ goals.forEach((o,i)=>{const[x,z]=S.goal[i],my=!!play&&S.turn===i&&S.move>.7;o.visible=my;const s=e('g'+i,my?1.12+(calm?0:Math.sin(t*5)*.08):0,12);o.position.set(x,Hq(x,z)+.05,z);o.scale.setScalar(Math.max(.001,s))});
+ // 길을 알려 주는 점선: 처음 몇 번, 그리고 오래 헤맬 때
+ const W=S.way[S.turn],F=S.legs[S.turn].F,show=play&&S.move>=1&&(S.done<EASY||S.idle>HELP);let st=0,bd=9;W.forEach((p,i)=>{const d=Math.hypot(p[0]-F[0],p[1]-F[1]);if(d<=bd){bd=d;st=i}});dots.forEach((m,i)=>{const u=(i+(calm?.5:t*1.5%1))/dots.length,q=st+u*(W.length-1-st),a=W[Math.floor(q)],b=W[Math.min(W.length-1,Math.floor(q)+1)],f=q%1,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;m.visible=!!show&&Math.hypot(x-F[0],z-F[1])>.3&&Math.hypot(x-S.goal[S.turn][0],z-S.goal[S.turn][1])>.42;m.material.color.set(FEET[S.turn]);m.position.set(x,Hq(x,z)+.06,z)});
+ // 시범 손: 첫 발을 옮기기 전까지
+ const gd=play&&S.done===0&&S.move>=1&&!PT.down&&(S.turn===0||S.idle>1.6);guide.visible=!!gd;if(gd){const c=(S.n*.42)%1,u=ss(.12,.8,c),q=u*(W.length-1),a=W[Math.floor(q)],b=W[Math.min(W.length-1,Math.floor(q)+1)],f=q%1,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;guide.position.set(x,1.25+.35*(1-ss(0,.1,c)+ss(.86,.98,c)),z+.62)}}
+addEventListener('keydown',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.code];if(k&&S&&S.g&&document.getElementById('rest').hidden){e.preventDefault();keys[k]=1}});addEventListener('keyup',e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d'}[e.code];if(k)keys[k]=0});
