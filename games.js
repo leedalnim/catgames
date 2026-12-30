@@ -50,7 +50,7 @@ window.GAMES = [
   {
     id: 'bed',
     name: '이불 속으로 쏙',
-    line: '자는 고양이 피해서 두 발 쏙 넣기',
+    line: '늘어나는 고양이 사이로 몸 접어 눕기',
     cover: 'cover.jpg',
     color: 'blue',
   },
